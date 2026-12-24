@@ -101,8 +101,7 @@ test('library.json is up to date', () => {
 test('Your Debt: any amount makes the right stack', () => {
   const base = load(D.DEBT_ID), zoom = full.filter(o => o.zoomable && o.id !== D.DEBT_ID);
   for (const [t, n] of [['$12,500', 12500], ['12500.75', 12501], [' 1 ', 1], ['0', null], ['-5', null], ['abc', null], ['1e6', null], ['', null], ['999999999', 999999999], ['1000000000', null]]) assert.equal(D.readDollars(t), n, t);
-  for (const [n, bills, height] of [[1, 1, .00010922], [100, 1, .00010922], [101, 2, .00021844], [105444, 1055, .1152271], [1e6, 10000, 1.0922], [1e8, 1e6, 109.22]]) { // 43 inches for a million dollars
-    assert.equal(D.billsFor(n), bills); near(D.makeDebt(base, n).size_m.height, height, 1e-7, n); }
+  for (const [n, height] of [[1, .00010922], [100, .010922], [105444, 11.51659368], [1e6, 109.22]]) { const o = D.makeDebt(base, n); near(o.size_m.height, height, 1e-7, n); assert.ok(o.subtitle.startsWith(`${n.toLocaleString('en-US')} x $1 `)); }
   near(base.size_m.height, D.makeDebt(base, D.DEBT_START).size_m.height, 1e-7);
   for (const n of [1, 5, 99, 5000, 105443, 1e6, 25e6, 999999999]) {
     const o = D.makeDebt(base, n);
@@ -117,4 +116,28 @@ test('the biggest object is seen whole from the ground when it can stand up', ()
     const p = Z.planZoom([cat, big]), v = p.views.find(v => v.kind === 'side');
     assert.ok(big.size_m.height < .86 * v.heightM && big.size_m.width / 2 - p.spots.get(big.id) < .76 * v.widthM, big.name);
   }
+});
+test('things bigger than the Moon stand beside it, in order, without touching', () => {
+  const ball = (name, d) => box(name, d, d, d, false), earth = ball('Earth', 12742e3), sun = ball('Sun', 1391400e3);
+  assert.equal(O.beside(earth), true); assert.equal(O.beside(load('phobos')), false); assert.equal(O.beside(box('Ocean', 15e6, 9e6, 0, false)), false);
+  assert.equal(O.moonsAcross(earth), '3.7 Moons across'); assert.equal(O.moonsAcross(sun), '400 Moons across');
+  const { row, x0, x1, height } = Z.planBeside([earth, sun]), R = G.MOON_R * 1000;
+  assert.deepEqual(row.map(r => r.o.name), ['Sun', 'Earth']); near(x1, R, 1e-6); near(x0, row[0].x - sun.size_m.width / 2, 1); assert.equal(height, sun.size_m.height);
+  assert.ok(row[0].x + sun.size_m.width / 2 < row[1].x - earth.size_m.width / 2 && row[1].x + earth.size_m.width / 2 < -R);
+  const size = (kind, m) => O.readObject({ format: 'moon-scale-object', version: 1, name: 'X', kind, size_m: { width: m, depth: m, height: kind === 'area' ? 0 : m }, top: [{ type: 'rect', x: 0, y: 0, width: m, height: m }], side: [{ type: 'rect', x: 0, y: 0, width: m, height: m }] }).errors.length;
+  assert.deepEqual([size('structure', 2.9e12), size('structure', 4e12), size('area', 25e6), size('area', 30e6)], [0, 1, 0, 1]);
+});
+test('a shape past the edge of the Moon wraps the right way round', () => {
+  const n = G.pixelToNormal(G.DISC.cx, G.DISC.cy), circle = r => Array.from({ length: 180 }, (_, i) => [r * Math.cos(i * Math.PI / 90), r * Math.sin(i * Math.PI / 90)]);
+  const on = G.wrapRing(circle(500), n); assert.equal(on.fix, null);
+  G.placeOnMoon(circle(500), n).px.forEach((p, i) => { near(p[0], on.px[i][0], 1e-6); near(p[1], on.px[i][1], 1e-6); });
+  const past = G.wrapRing(circle(3000), n); assert.equal(past.fix, null); assert.ok(past.px.every(([x, y]) => Math.hypot(x - G.DISC.cx, y - G.DISC.cy) > 940)); // all of it is round the back, so it covers the disc
+  const back = G.pixelToNormal(G.DISC.x0 + 60, G.DISC.cy); assert.ok(G.wrapRing(circle(3300), back).fix); // it covers the middle of the far side
+});
+test('big places share the Moon without touching, and the biggest always goes on', () => {
+  const place = (name, w, d) => box(name, w, d, 0, false), ocean = place('Ocean', 15e6, 9e6);
+  assert.deepEqual(Z.planWrap([ocean]).overflow, []);
+  const r = Z.planWrap([place('A', 3.2e6, 2.6e6), place('B', 3e6, 2.4e6), place('C', 8e5, 8e5)]); assert.deepEqual(r.overflow, []);
+  for (const p of r.placed) { assert.ok(p.hidden <= .6); assert.ok(p.box.x0 >= G.DISC.x0 - 1 && p.box.x1 <= G.DISC.x1 + 1 && p.box.y1 <= G.DISC.y1 + 1); }
+  assert.ok(Z.planWrap([ocean, place('Other', 9e6, 9e6)]).overflow.length === 1);
 });

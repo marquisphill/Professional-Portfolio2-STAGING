@@ -3,6 +3,7 @@
 Show these in the app under Sources.
 
 - **Photo:** NASA, Artemis II crew, April 2026. The exact image ID was not confirmed. Credit NASA, and don't suggest NASA endorses the app.
+- **Round Moon** (`assets/moon-round.webp`): the same photo, cut out. The bottom isn't in the photo, so it is filled in with plain grey.
 - **Camera distance:** NASA's published closest approach, 6,545 km (4,067 mi). No published distance was found for this exact photo.
 - **Portugal, Sicily, Iceland, France, Egypt, Mongolia and Kazakhstan:** Natural Earth (public domain), through the world-atlas package.
 - **Texas, Hawaii and Colorado:** US Census Bureau (public domain), through the us-atlas package.

@@ -1,7 +1,7 @@
 // Works out where everything goes: the line-up on the Moon and the 41 zoom views.
 // Positions on the photo are fixed; only the objects and the zoom widths change.
-import { pixelToNormal, placeOnMoon, pxPerKm, bbox } from './geometry.mjs?v=0919ed2e';
-import { extent } from './object-format.mjs?v=0919ed2e';
+import { pixelToNormal, placeOnMoon, pxPerKm, bbox, wrapper, inRing, DISC, MOON_R } from './geometry.mjs?v=c516cf55';
+import { extent } from './object-format.mjs?v=c516cf55';
 
 export const LAYOUT = {
   slots: [[505, 800], [1010, 745], [1235, 770], [1412, 800], [1524, 832]], // centres in photo pixels, biggest object first
@@ -138,4 +138,70 @@ export function planMoon(objects, large, largeCenter = LAYOUT.largeSlot) {
   }
   const rest = list.slice(1), without = rest.length ? planMoon(rest, large, largeCenter) : { placed: [], overflow: [] };
   return { placed: without.placed, overflow: [list[0], ...without.overflow], reflowed: true };
+}
+
+/* ---------- big places that wrap around the Moon ---------- */
+const MOST = .6; // how much of a place may be round the back when several share the Moon
+const CELL = 25, cell = ([x, y]) => Math.floor(x / CELL) * 1000 + Math.floor(y / CELL);
+/** Points inside an object's top view, in km, on a grid about n x n. */
+function samples(o, n) {
+  const b = bbox(extent(o.top)), out = [];
+  const few = r => { const step = Math.ceil(r.length / 240); return step > 1 ? r.filter((_, i) => i % step === 0) : r; }; // detailed coastlines aren't needed here
+  const shapes = o.top.map(s => s.type === 'polygon' ? { ...s, points: few(s.points), holes: s.holes.map(few) } : s);
+  const within = (s, x, y) => s.type === 'polygon' ? inRing(s.points, x, y) && !s.holes.some(r => inRing(r, x, y))
+    : s.type === 'rect' ? x >= s.x && x <= s.x + s.width && y >= s.y && y <= s.y + s.height
+    : s.type === 'ellipse' ? ((x - s.cx) / s.rx) ** 2 + ((y - s.cy) / s.ry) ** 2 <= 1 : s.type === 'star' && Math.hypot(x - s.cx, y - s.cy) <= .6 * s.radius;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const x = b.x0 + (i + .5) / n * b.width, y = b.y0 + (j + .5) / n * b.height;
+    if (shapes.some(s => within(s, x, y))) out.push([x / 1000, y / 1000]);
+  }
+  return out.length ? out : topPointsKm(o);
+}
+/**
+ * For places planMoon can't fit: use the whole round Moon and let them curve over its edge. Biggest first, each where most of it shows without touching another.
+ * Scale never changes. The biggest always goes on, even if part of it is round the back. `keepClear`: the box of the biggest zoom object, or null.
+ */
+export function planWrap(objects, keepClear) {
+  const roomy = wrapAll(objects, keepClear, 3);
+  if (!roomy.overflow.length) return roomy;
+  const shared = wrapAll(objects, keepClear, -2); // push each one partly round the back, to leave room for the rest
+  return shared.overflow.length < roomy.overflow.length ? shared : roomy;
+}
+/** `hide`: what it costs to have an object round the back. Below 0 it is a good thing, up to most of the object. */
+function wrapAll(objects, keepClear, hide) {
+  const taken = new Set(), placed = [], overflow = [], spots = [], [tx, ty] = [LAYOUT.lineX, LAYOUT.largeSlot[1]];
+  for (let y = DISC.y0 + 30; y < DISC.y1; y += 75) for (let x = DISC.x0 + 30; x < DISC.x1; x += 75) { const normal = pixelToNormal(x, y); if (normal) spots.push({ center: [x, y], normal }); }
+  const target = keepClear ?? { x0: tx - 40, x1: tx + 40, y0: ty - 40, y1: ty + 40 };
+  for (let x = target.x0 - CELL; x <= target.x1 + CELL; x += CELL) for (let y = target.y0 - CELL; y <= target.y1 + CELL; y += CELL) taken.add(cell([x, y]));
+  for (const object of [...objects].sort((a, b) => longest(b) - longest(a)).slice(0, MAX_MOON)) {
+    const pts = samples(object, 18), wrap = wrapper(pts);
+    let best = null;
+    for (const s of spots) {
+      let hidden = 0, touch = 0, slant = 0, low = 0;
+      for (const p of wrap(s.normal)) {
+        if (!p) { hidden++; continue; }
+        if (taken.has(cell(p))) touch++;
+        if (p[1] > 1215) low++;
+        slant += ((p[0] - DISC.cx) ** 2 + (p[1] - DISC.cy) ** 2) / (DISC.width / 2) ** 2;
+      }
+      const n = pts.length, cost = (hide * hidden + 20 * touch + (hide > 0 ? .4 * slant + .3 * low : 0)) / n + (hide < 0 && hidden > MOST * n ? 5 : 0);
+      if (!best || cost < best.cost) best = { ...s, cost, hidden: hidden / n, touch: touch / n };
+    }
+    if (placed.length && (best.touch > (hide < 0 ? .03 : .01) || best.hidden > (hide < 0 ? MOST : .5))) { overflow.push(object); continue; }
+    const seen = wrapper(samples(object, 60))(best.normal).filter(Boolean), box = bbox(seen);
+    for (const [x, y] of seen) for (const dx of [-CELL, 0, CELL]) for (const dy of [-CELL, 0, CELL]) taken.add(cell([x + dx, y + dy]));
+    placed.push({ object, seen, center: best.center, normal: best.normal, box, wrapped: true, hidden: best.hidden, mid: [0, 1].map(i => seen.reduce((a, p) => a + p[i], 0) / seen.length) });
+  }
+  return { placed, overflow, reflowed: true };
+}
+
+/** Objects bigger than the Moon, in a row to its left, biggest furthest away. All lengths are metres from the Moon's middle. */
+export function planBeside(objects) {
+  const R = MOON_R * 1000, row = [];
+  let x = -R;
+  for (const o of [...objects].sort((a, b) => longest(a) - longest(b))) {
+    x -= Math.max(.12 * longest(o), .5 * R);
+    row.unshift({ o, x: x - o.size_m.width / 2 }); x -= o.size_m.width;
+  }
+  return { row, x0: x, x1: R, height: Math.max(2 * R, ...objects.map(o => o.size_m.height)) };
 }
