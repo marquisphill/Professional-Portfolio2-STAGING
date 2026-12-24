@@ -24,6 +24,7 @@ A simpler version of [Moon scale](../moon-scale/). The full-screen zoom is the w
 - The default scene is the whole Full range. Whatever isn't in `scene-default.json` starts hidden.
 - My scene starts with the `my_scene` objects, given once each, so one that is taken out stays out. It also holds what the visitor adds from the Full range, plus objects they make.
 - Hidden objects give up their place, so the rest close the gap.
+- Your Debt is the only object a visitor can change. They type an amount and `engine/debt.mjs` builds the stack. The amount is only saved in their browser.
 - Scale never changes to make something fit. The page says when an object doesn't fit.
 
 Object files come from strangers. Everything goes through `readObject`, and their text is only ever set with `textContent`. Credits are in `ATTRIBUTION.md`.

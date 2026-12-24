@@ -1,9 +1,10 @@
 // The page: which objects show in each scene, the two lists, and adding your own objects.
-import { readObject, scaleToPublishedArea, extent, moonShare } from './engine/object-format.mjs?v=0ae0401e';
-import { longest, MAX_MOON, MAX_ZOOM } from './engine/plan.mjs?v=0ae0401e';
-import { bbox } from './engine/geometry.mjs?v=0ae0401e';
-import { buildModel, drawShapes, dim, el as svgEl } from './render.js?v=0ae0401e';
-import { setUpPlayer, show as showPicture, pause } from './player.js?v=0ae0401e';
+import { readObject, scaleToPublishedArea, extent, moonShare } from './engine/object-format.mjs?v=72321d94';
+import { longest, MAX_MOON, MAX_ZOOM } from './engine/plan.mjs?v=72321d94';
+import { bbox } from './engine/geometry.mjs?v=72321d94';
+import { DEBT_ID, DEBT_START, DEBT_MAX, dollars, readDollars, makeDebt } from './engine/debt.mjs?v=72321d94';
+import { buildModel, drawShapes, dim, el as svgEl } from './render.js?v=72321d94';
+import { setUpPlayer, show as showPicture, pause } from './player.js?v=72321d94';
 
 const KEY = 'moon-scale-2', V = new URL(import.meta.url).search; // V: this build's version, so data files are never out of date
 const $ = id => document.getElementById(id);
@@ -13,6 +14,7 @@ const full = new Map(), own = new Map(); // the two lists: objects by id
  * mine: a few starting objects, plus the ones the visitor picked or made. Hidden ones stay in the scene but not in the picture.
  */
 const state = { scene: 'default', changed: new Map(), mine: new Set(), hidden: new Set(), given: new Set() }; // given: starting objects My scene has already had, so taking one out is for good
+let debt = DEBT_START, debtBase = null, debtDraft = null; // dollars; the object as it came; what is typed while editing, or null
 let startSet = new Set(), startMine = [], model, tab = 'full';
 
 /** Build an HTML element. Strings become text, never markup. */
@@ -72,7 +74,7 @@ function switchScene(scene) {
 let storageWorks = true;
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ version: 2, scene: state.scene, changed: [...state.changed], mine: [...state.mine], hidden: [...state.hidden], given: [...state.given], objects: [...own.values()] }));
+    localStorage.setItem(KEY, JSON.stringify({ version: 2, scene: state.scene, changed: [...state.changed], mine: [...state.mine], hidden: [...state.hidden], given: [...state.given], debt, objects: [...own.values()] }));
     storageWorks = true;
   } catch { if (storageWorks && (own.size || state.mine.size)) say("This browser can't save any more, so your latest changes won't be here next time."); storageWorks = false; }
 }
@@ -88,6 +90,7 @@ function load() {
   for (const id of arr(raw.hidden)) if (state.mine.has(id)) state.hidden.add(id);
   for (const id of arr(raw.given)) state.given.add(id);
   if (raw.scene === 'mine') state.scene = 'mine';
+  if (Number.isInteger(raw.debt) && raw.debt >= 1 && raw.debt <= DEBT_MAX) debt = raw.debt;
   // The limits always hold, even if the starting set or an object changed since then.
   for (const scene of ['default', 'mine']) for (const z of [true, false]) for (const o of shown(scene).filter(o => o.zoomable === z).slice(z ? MAX_ZOOM : MAX_MOON)) setShowing(o.id, false, scene);
   giveStart();
@@ -109,6 +112,26 @@ function thumb(o) {
   if (!thumbs.has(o)) { const t = picture(o, o.kind === 'structure' ? 'side' : 'top', 44, 44, 3); t.setAttribute('class', 'thumb'); thumbs.set(o, t); }
   return thumbs.get(o);
 }
+/** The amount box in the Your Debt row. No other object can be changed. */
+function debtForm() {
+  const box = h('input', { id: 'debt-amount', type: 'text', inputMode: 'decimal', autocomplete: 'off', value: debtDraft, 'aria-describedby': 'debt-help' }), form = h('form', { className: 'edit' });
+  const done = text => { debtDraft = null; renderList(); $('edit-' + DEBT_ID)?.focus(); if (text) say(text); };
+  const cancel = h('button', { type: 'button', className: 'wbtn' }, 'Cancel'), help = h('p', { className: 'hint', id: 'debt-help' }, 'The amount is only saved in this browser.');
+  box.oninput = () => { debtDraft = box.value; };
+  box.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); done(); } };
+  cancel.onclick = () => done();
+  form.onsubmit = e => {
+    e.preventDefault();
+    const n = readDollars(box.value);
+    if (!n) { box.setAttribute('aria-invalid', 'true'); help.textContent = `Type an amount from $1 to ${dollars(DEBT_MAX)}.`; help.className = 'msg'; return box.focus(); }
+    debt = n; full.set(DEBT_ID, makeDebt(debtBase, n)); debtDraft = null;
+    showing(DEBT_ID) ? refresh(true) : (renderList(), save());
+    renderSources(); $('edit-' + DEBT_ID)?.focus();
+    say(`${dollars(n)} makes a stack ${dim(get(DEBT_ID).size_m.height)} tall.`);
+  };
+  form.append(h('label', { for: 'debt-amount' }, 'How much do you owe, in US dollars?'), box, h('div', { className: 'btns' }, h('button', { type: 'submit', className: 'wbtn default' }, 'Save'), cancel), help);
+  return form;
+}
 let armed = null; // the object whose Delete button was tapped once
 function row(o) {
   const id = o.id, member = inScene(id), on = showing(id), acts = [];
@@ -116,13 +139,14 @@ function row(o) {
   if (member) button('show', on ? 'Hide' : 'Show', on ? 'Hide' : 'Show', () => toggle(id));
   if (state.mine.has(id)) button('mine', isMine() ? 'Take out' : 'Take out of My scene', 'Take out of My scene', () => { state.mine.delete(id); state.hidden.delete(id); isMine() ? refresh(false) : (renderList(), save()); say(`${o.name} is out of My scene.`); });
   else button('mine', 'Add to My scene', 'Add to My scene', () => { const note = addToMine(id); isMine() ? refresh(false) : (renderList(), save()); say(isMine() && !note && misfit(o) ? misfitText(o) : `${o.name} is in My scene.${note}`); });
+  if (id === DEBT_ID && debtDraft === null) button('edit', 'Edit amount', 'Edit amount', () => { debtDraft = debt.toLocaleString('en-US'); renderList(); $('debt-amount').focus(); $('debt-amount').select(); });
   if (own.has(id)) button('delete', armed === id ? 'Tap again to delete' : 'Delete', armed === id ? 'Tap again to delete' : 'Delete', () => {
     if (armed !== id) { armed = id; return renderList(); }
     armed = null; const was = showing(id); own.delete(id); state.mine.delete(id); state.hidden.delete(id);
     was ? refresh(false) : (renderList(), save()); say(`${o.name} was deleted.`);
   });
   const note = !member ? '' : !on ? 'Hidden' : misfit(o) ? "Doesn't fit" : 'Showing';
-  return h('li', { className: on ? '' : 'off' }, thumb(o), h('div', {}, h('b', {}, o.name), h('span', { className: 'hint' }, `${sizeText(o)} \u00b7 ${moonShare(o)} of the Moon`, note && h('span', { className: 'state' }, ` \u00b7 ${note}`))), h('div', { className: 'acts' }, acts));
+  return h('li', { className: on ? '' : 'off' }, thumb(o), h('div', {}, h('b', {}, o.name), h('span', { className: 'hint' }, `${sizeText(o)} \u00b7 ${moonShare(o)} of the Moon`, note && h('span', { className: 'state' }, ` \u00b7 ${note}`))), h('div', { className: 'acts' }, acts), id === DEBT_ID && debtDraft !== null ? debtForm() : '');
 }
 function renderList() {
   const focus = document.activeElement?.id, scroller = $('objects').querySelector('.win-inner'), top = scroller.scrollTop;
@@ -156,7 +180,7 @@ function renderSources() {
 /** Open one window, or close them with null. */
 function openWindow(id) {
   const was = ['objects', 'add'].find(w => !$(w).hidden);
-  pause(); armed = null;
+  pause(); armed = null; debtDraft = null;
   for (const w of ['objects', 'add']) { $(w).hidden = w !== id; $('open-' + w).setAttribute('aria-expanded', w === id); }
   document.documentElement.classList.toggle('docked', !!id);
   if (id === 'objects') { renderList(); renderSources(); }
@@ -257,7 +281,9 @@ async function main() {
   const first = JSON.parse(start);
   startSet = new Set(first.show.filter(id => full.has(id))); startMine = first.my_scene.filter(id => full.has(id));
   $('prompt-text').value = prompt;
-  wire(); load(); refresh(false);
+  debtBase = full.get(DEBT_ID); wire(); load();
+  if (debtBase) full.set(DEBT_ID, makeDebt(debtBase, debt));
+  refresh(false);
   $('open-objects').disabled = $('open-add').disabled = false;
 }
 main().catch(e => { console.error(e); $('cap-count').textContent = "The Moon couldn't load. Check your connection and refresh the page."; });

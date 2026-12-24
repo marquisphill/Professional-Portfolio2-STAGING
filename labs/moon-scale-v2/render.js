@@ -1,7 +1,7 @@
 // Draws the picture as SVG: the objects and names on the Moon, and every view of the zoom.
-import { LAYOUT, MAX_MOON, MAX_ZOOM, planZoom, planMoon, hasSide, longest } from './engine/plan.mjs?v=0ae0401e';
-import { placeOnMoon, bbox } from './engine/geometry.mjs?v=0ae0401e';
-import { extent, moonShare } from './engine/object-format.mjs?v=0ae0401e';
+import { LAYOUT, MAX_MOON, MAX_ZOOM, planZoom, planMoon, hasSide, longest } from './engine/plan.mjs?v=72321d94';
+import { placeOnMoon, bbox } from './engine/geometry.mjs?v=72321d94';
+import { extent, moonShare } from './engine/object-format.mjs?v=72321d94';
 
 const NS = 'http://www.w3.org/2000/svg';
 const OR = '#ffb833', WH = '#ffffff';
@@ -53,7 +53,7 @@ const two = v => +v.toPrecision(2);
 const commas = v => v.toLocaleString('en-US', { maximumFractionDigits: 20 });
 const width = m => m >= 1e4 ? commas(Math.round(m / 1e3)) + ' km' : m >= 1e3 ? r1(m / 1e3) + ' km' : m >= 10 ? Math.round(m) + ' m' : m >= 1 ? r1(m) + ' m' : m >= .1 ? Math.round(m * 100) + ' cm' : r1(m * 100) + ' cm';
 /** A length to three digits, for real sizes: 1.75 m, 828 m, 2.74 km. */
-export const dim = m => { const [v, u] = m >= 1e3 ? [m / 1e3, 'km'] : m >= 1 ? [m, 'm'] : [m * 100, 'cm']; return `${commas(v >= 100 ? Math.round(v) : +v.toPrecision(3))} ${u}`; };
+export const dim = m => { const [v, u] = m >= 1e3 ? [m / 1e3, 'km'] : m >= 1 ? [m, 'm'] : m >= .01 ? [m * 100, 'cm'] : [m * 1000, 'mm']; return `${commas(v >= 100 ? Math.round(v) : +v.toPrecision(3))} ${u}`; };
 const r1 = v => Math.round(v * 10) / 10;
 const zoomText = z => `${commas(z >= 100 ? two(z) : z >= 2 ? Math.round(z) : r1(z))}x zoom from the photo`;
 

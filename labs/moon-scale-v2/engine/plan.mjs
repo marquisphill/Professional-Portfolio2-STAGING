@@ -1,7 +1,7 @@
 // Works out where everything goes: the line-up on the Moon and the 41 zoom views.
 // Positions on the photo are fixed; only the objects and the zoom widths change.
-import { pixelToNormal, placeOnMoon, pxPerKm, bbox } from './geometry.mjs?v=0ae0401e';
-import { extent } from './object-format.mjs?v=0ae0401e';
+import { pixelToNormal, placeOnMoon, pxPerKm, bbox } from './geometry.mjs?v=72321d94';
+import { extent } from './object-format.mjs?v=72321d94';
 
 export const LAYOUT = {
   slots: [[505, 800], [1010, 745], [1235, 770], [1412, 800], [1524, 832]], // centres in photo pixels, biggest object first
@@ -57,7 +57,7 @@ export function planZoom(objects) {
     spots.set(large.id, -targetX * 1000);
   }
   // Look from the ground as soon as the biggest object with a side view fits, but not before a flat one has had its turn.
-  const mode = hasSide(small) ? 'turn' : 'top', tall = (list.length > 1 ? list.slice(1) : list).find(hasSide), flat = list.slice(1).filter(o => !hasSide(o)).at(-1), roomLeft = P.lineFrac / ASPECT;
+  const mode = hasSide(small) ? 'turn' : 'top', tall = list.find(hasSide), flat = list.slice(1).filter(o => !hasSide(o)).at(-1), roomLeft = P.lineFrac / ASPECT;
   const first = Math.min(130, Math.max(1.288 * large.size_m.depth, 1.05 * (large.size_m.width + gap) / roomLeft) / 1000);
   let turnTop = 0;
   if (mode === 'turn') turnTop = Math.max(1.11 * tall.size_m.depth, 1.25 * tall.size_m.height, 1.02 * (tall.size_m.width / 2 - spots.get(tall.id)) / roomLeft, 8 * longest(small));

@@ -1,6 +1,6 @@
 // Run: node --test tests/
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
-import * as G from '../engine/geometry.mjs'; import * as O from '../engine/object-format.mjs'; import * as Z from '../engine/plan.mjs';
+import * as G from '../engine/geometry.mjs'; import * as O from '../engine/object-format.mjs'; import * as Z from '../engine/plan.mjs'; import * as D from '../engine/debt.mjs';
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
 const load = id => { const r = O.readObject(read(`../objects/${id}.json`)); assert.deepEqual(r.errors, []); return r.object; };
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ''} got ${a}, want ${b}`);
@@ -97,4 +97,24 @@ test('the Moon can be drawn with no zoom objects at all', () => {
 test('library.json is up to date', () => {
   const lib = JSON.parse(read('../library.json')); assert.deepEqual(lib.map(o => o.id).sort(), full.map(o => o.id).sort());
   for (const raw of lib) assert.equal(JSON.stringify(O.readObject(raw).object), JSON.stringify(full.find(o => o.id === raw.id)));
+});
+test('Your Debt: any amount makes the right stack', () => {
+  const base = load(D.DEBT_ID), zoom = full.filter(o => o.zoomable && o.id !== D.DEBT_ID);
+  for (const [t, n] of [['$12,500', 12500], ['12500.75', 12501], [' 1 ', 1], ['0', null], ['-5', null], ['abc', null], ['1e6', null], ['', null], ['999999999', 999999999], ['1000000000', null]]) assert.equal(D.readDollars(t), n, t);
+  assert.deepEqual(D.notesFor(D.DEBT_START), [[100, 1054], [20, 2], [1, 4]]); // as in the original file
+  assert.deepEqual(D.makeDebt(base, D.DEBT_START).size_m, base.size_m);
+  near(D.makeDebt(base, D.DEBT_START + 1).size_m.height, 1057 * .0043 * .0254, 1e-9); // the last $5 is one note
+  for (const n of [1, 5, 99, 5000, 105443, 1e6, 25e6, 999999999]) {
+    const o = D.makeDebt(base, n); assert.equal(D.notesFor(n).reduce((a, [b, c]) => a + b * c, 0), n);
+    const e = G.bbox(O.extent(o.side)); near(e.y1, o.size_m.height, o.size_m.height * .02, dollarsText(n)); near(e.width, base.size_m.width, 1e-9); near(e.y0, 0, 1e-9);
+    checkZoom([o], `debt ${n}`); checkZoom([o, ...zoom.slice(0, 20)], `debt ${n} with others`);
+  }
+});
+const dollarsText = D.dollars;
+test('the biggest object is seen whole from the ground when it can stand up', () => {
+  const cat = load('cat'), debt = D.makeDebt(load(D.DEBT_ID), 999999999);
+  for (const big of [load('burj-khalifa'), load('golden-gate-bridge'), load('lifetime-poop'), debt]) {
+    const p = Z.planZoom([cat, big]), v = p.views.find(v => v.kind === 'side');
+    assert.ok(big.size_m.height < .86 * v.heightM && big.size_m.width / 2 - p.spots.get(big.id) < .76 * v.widthM, big.name);
+  }
 });
