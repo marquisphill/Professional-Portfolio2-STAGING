@@ -90,6 +90,16 @@ summary{cursor:pointer;padding:10px 0;color:var(--accent)}
 
 dialog{width:min(1280px,100%);max-width:100%;max-height:100dvh;padding:0;border-radius:6px;overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
+.vplay{flex:none;display:flex;align-items:center;gap:8px 12px;padding:8px 14px 0;color:var(--glass-text)}
+.vplay[hidden]{display:none}
+#play{min-width:108px;font-weight:600}
+.vplay fieldset{border:0;margin:0;padding:0;display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+.vplay legend{float:left;font-size:13px;line-height:1.25;width:52px;margin-right:4px;padding:0}
+.vplay label{position:relative;flex:1;max-width:64px}
+.vplay input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.vplay label span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--pane-line);border-radius:3px;font-size:15px}
+.vplay input:checked+span{background:#fff;color:#0b1210;border-color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.vplay input:focus-visible+span{outline:3px solid #ffd84d;outline-offset:2px}
 dialog::backdrop{background:rgba(0,0,0,.75)}
 .vbody{flex:1;min-height:0;overflow:auto;background:var(--pane);margin:0 7px}
 .vscroll{overflow-x:auto;overscroll-behavior-x:contain;background:#080a0f}

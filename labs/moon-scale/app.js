@@ -121,6 +121,45 @@ function redraw() {
 
 /* ---------- the enlarged view ---------- */
 let current = 0;
+const viewText = c => [h('p', { className: 'big' }, c.width), c.see && h('p', {}, c.see), c.compare && h('p', {}, c.compare), h('p', { className: 'hint' }, c.zoom), h('p', { className: 'hint', id: 'swipe' }, 'Swipe the picture sideways to see all of it.')].filter(Boolean);
+
+/* Play: steps through the views by itself and stops on view 41. */
+const LAST = 40, SPEED_KEY = 'moon-scale-speed';
+let timer = 0, playing = false, due = 0, ready = null; // ready: the next picture, drawn early so fast speeds keep time
+const speed = () => +document.querySelector('[name=speed]:checked').value;
+function showPlay() {
+  $('play-bar').hidden = !model.panels;
+  $('play').textContent = playing ? '\u275A\u275A Pause' : current >= LAST ? '\u25B6\uFE0E Play again' : '\u25B6\uFE0E Play';
+}
+function stop() {
+  if (!playing) return;
+  playing = false; clearTimeout(timer); ready = null;
+  $('viewer-text').setAttribute('aria-live', 'polite');
+  showPlay();
+}
+function play() {
+  if (!model.panels) return;
+  const body = $('viewer-text');
+  playing = true;
+  body.setAttribute('aria-live', 'off'); // don't read out every view while it runs
+  // Hold room for the longest caption, so the buttons stay put.
+  let tallest = 0;
+  body.style.minHeight = '';
+  for (let i = 0; i <= LAST; i++) { body.replaceChildren(...viewText(caption(model, i))); tallest = Math.max(tallest, body.offsetHeight); }
+  body.style.minHeight = tallest + 'px';
+  openViewer(current >= LAST ? 0 : current);
+  due = performance.now(); queue();
+}
+function queue() {
+  clearTimeout(timer);
+  const wait = 1000 / speed();
+  due = Math.max(due + wait, performance.now()); // running late: carry on from now, never skip a view
+  if (!ready) ready = { i: current + 1, model, svg: enlarged(model, current + 1) };
+  timer = setTimeout(() => {
+    openViewer(current + 1);
+    current >= LAST ? stop() : queue();
+  }, Math.max(0, due - performance.now()));
+}
 function openViewer(i) {
   current = i;
   const dlg = $('viewer'), pic = $('viewer-pic'), body = $('viewer-text');
@@ -136,22 +175,36 @@ function openViewer(i) {
   } else {
     const c = caption(model, i);
     $('viewer-title').textContent = `View ${c.number} of 41`;
-    pic.replaceChildren(enlarged(model, i));
+    pic.replaceChildren(ready?.i === i && ready.model === model ? ready.svg : enlarged(model, i));
+    ready = null;
     pic.style.setProperty('--w', i === 40 ? '1100px' : '1240px');
-    body.replaceChildren(h('p', { className: 'big' }, c.width), c.see && h('p', {}, c.see), c.compare && h('p', {}, c.compare), h('p', { className: 'hint' }, c.zoom), h('p', { className: 'hint', id: 'swipe' }, 'Swipe the picture sideways to see all of it.'));
+    body.replaceChildren(...viewText(c));
   }
   $('viewer-count').textContent = i === 41 ? '' : `${i + 1} / 41`;
   $('prev').disabled = i === 0 || !model.panels; $('next').disabled = i === 41;
+  showPlay();
   if (!dlg.open) { dlg.showModal(); $('viewer-title').focus(); }
   if (i < 41) pic.scrollLeft = pic.scrollWidth * lineAt(i) - pic.clientWidth * .6;
 }
 function setUpViewer() {
-  const dlg = $('viewer'), go = d => { const n = current + d; if (n >= 0 && n <= 41 && (model.panels || n === 41)) openViewer(n); };
+  const dlg = $('viewer'), go = d => { stop(); const n = current + d; if (n >= 0 && n <= 41 && (model.panels || n === 41)) openViewer(n); };
   $('viewer-close').onclick = () => dlg.close();
   $('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
+  $('play').onclick = () => playing ? stop() : play();
+  try { const r = document.querySelector(`[name=speed][value="${+localStorage.getItem(SPEED_KEY)}"]`); if (r) r.checked = true; } catch { /* storage is blocked */ }
+  for (const r of document.querySelectorAll('[name=speed]')) r.onchange = () => {
+    try { localStorage.setItem(SPEED_KEY, r.value); } catch { /* storage is blocked */ }
+    if (playing) { due = performance.now(); queue(); }
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  addEventListener('resize', () => { if (!playing) $('viewer-text').style.minHeight = ''; });
   dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
-  dlg.onkeydown = e => { if (e.target !== $('viewer-pic') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); } };
-  dlg.onclose = () => { const b = stageBlocks.find(x => (x.index ?? (x.id === 'math' ? 41 : -1)) === current); b?.node.focus({ preventScroll: true }); b?.node.scrollIntoView({ block: 'nearest' }); };
+  dlg.onkeydown = e => {
+    if (e.key === ' ' && !e.target.closest('button, input') && model.panels) { e.preventDefault(); return $('play').click(); }
+    if (e.target.name === 'speed') return; // arrow keys change the speed there
+    if (e.target !== $('viewer-pic') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); }
+  };
+  dlg.onclose = () => { stop(); $('viewer-text').style.minHeight = ''; const b = stageBlocks.find(x => (x.index ?? (x.id === 'math' ? 41 : -1)) === current); b?.node.focus({ preventScroll: true }); b?.node.scrollIntoView({ block: 'nearest' }); };
 }
 
 /* ---------- the Objects panel ---------- */

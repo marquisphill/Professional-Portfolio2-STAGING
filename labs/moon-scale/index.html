@@ -81,6 +81,8 @@
 <dialog id="viewer" aria-labelledby="viewer-title">
   <div class="titlebar"><h2 class="ttl" id="viewer-title" tabindex="-1"></h2><button class="close" id="viewer-close" aria-label="Close"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1l-8 8" stroke="#fff" stroke-width="1.8"/></svg></button></div>
   <div class="vbody"><div class="vscroll" id="viewer-pic" tabindex="0" role="group" aria-label="Enlarged view. Scroll sideways to see all of it."></div><div id="viewer-text" aria-live="polite"></div></div>
+  <div class="vplay" id="play-bar"><button class="wbtn" id="play">&#9654;&#xFE0E; Play</button>
+    <fieldset><legend>Panels a second</legend><label><input type="radio" name="speed" value="1"><span>1</span></label><label><input type="radio" name="speed" value="2" checked><span>2</span></label><label><input type="radio" name="speed" value="5"><span>5</span></label><label><input type="radio" name="speed" value="10"><span>10</span></label></fieldset></div>
   <div class="vnav"><button class="wbtn" id="prev">&larr; Previous</button><span id="viewer-count"></span><button class="wbtn default" id="next">Next &rarr;</button></div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
