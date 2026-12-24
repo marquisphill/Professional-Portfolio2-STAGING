@@ -65,3 +65,18 @@ test('rectangles and ellipses count towards area and can be matched to it', () =
   near(r.object.area_km2, Math.PI / 2, 1e-9); assert.equal(r.warnings.length, 1);
   const o = O.scaleToPublishedArea(r.object); near(Math.PI * o.top[0].rx * o.top[0].ry / 1e6, 2, 1e-9); near(o.size_m.width, o.top[0].rx * 2, 1e-6);
 });
+test('zoomable objects are told apart from Moon-only ones', () => {
+  const f = (m, extra) => O.readObject({ format: 'moon-scale-object', version: 1, name: 'X', kind: 'area', size_m: { width: m, depth: m, height: 0 }, top: [{ type: 'rect', x: 0, y: 0, width: m, height: m }], sources: [{ title: 't' }], ...extra });
+  assert.equal(f(500).object.zoomable, true); assert.equal(f(200e3).object.zoomable, false);
+  assert.equal(f(200e3, { zoomable: true }).object.zoomable, true); assert.equal(f(50e3, { zoomable: false }).object.zoomable, false); assert.equal(f(500, { zoomable: 'no' }).object.zoomable, true);
+  const big = f(900e3, { zoomable: true }); assert.equal(big.object.zoomable, false); assert.equal(big.warnings.length, 1);
+  assert.equal(f(500, { zoomable: false }).warnings.length, 1);
+  const p = read('../prompt/object-prompt.txt'), ex = [...p.matchAll(/^\{\n[\s\S]*?^\}/gm)].map(m => JSON.parse(m[0]).zoomable); assert.deepEqual(ex, [false, true]);
+});
+test('a new zoomable object takes the zoom spot nearest its size', () => {
+  const slot = id => Z.zoomSlotFor(load(id), [L, M, S]);
+  assert.equal(slot('golden-gate-bridge'), M.id); assert.equal(slot('lake-okeechobee'), L.id); assert.equal(slot('blue-whale'), M.id);
+  const person = O.readObject({ format: 'moon-scale-object', version: 1, name: 'P', kind: 'structure', size_m: { width: .5, depth: .3, height: 1.75 }, top: [{ type: 'rect', x: 0, y: 0, width: .5, height: .3 }], side: [{ type: 'rect', x: 0, y: 0, width: .5, height: 1.75 }] }).object;
+  assert.equal(Z.zoomSlotFor(person, [L, M, S]), S.id);
+  assert.equal(Z.zoomSlotFor(person, [L, M, S], [S.id]), M.id);
+});

@@ -31,6 +31,22 @@ export function pickZoomRoles(objects) {
   return { large, medium, small, errors, warnings };
 }
 
+/**
+ * Which zoom object a new zoomable object should replace: the one closest to it in size,
+ * skipping sets that don't work and avoiding sets that zoom badly. `own` lists the visitor's
+ * own objects, which are replaced last. Returns an id, or null.
+ */
+export function zoomSlotFor(object, zoom, own = []) {
+  let best = null;
+  for (const old of zoom) {
+    const r = pickZoomRoles(zoom.map(o => o === old ? object : o));
+    if (r.errors.length) continue;
+    const cost = Math.abs(Math.log(longest(object) / longest(old))) + 3 * r.warnings.length + (own.includes(old.id) ? 20 : 0);
+    if (!best || cost < best.cost) best = { cost, id: old.id };
+  }
+  return best?.id ?? null;
+}
+
 /** Easternmost x (km) of the object's outline where it crosses height y (km). */
 function eastEdgeAt(o, y) {
   let m = -Infinity;

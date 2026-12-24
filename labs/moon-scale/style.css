@@ -64,7 +64,11 @@ button.block>svg *{pointer-events:auto}
 .rows label{font-size:12.5px;color:var(--ink-soft);display:block}
 .rows .state{font-weight:600;color:var(--ink)}
 .rows select{width:100%;min-height:44px;margin-top:2px;padding:4px 8px;font:inherit;color:var(--ink);background:var(--pane-alt);border:1px solid #22402e;border-radius:4px}
-.rows .wbtn{min-width:64px;align-self:end}
+.rows .wbtn{min-width:64px}
+.rows .acts{display:flex;gap:6px;align-self:end}
+#zoom-rows li{grid-template-columns:44px 1fr}
+#zoom-rows .acts{grid-column:2}
+#zoom-rows .acts .wbtn{flex:1}
 .rows li.off .thumb{opacity:.3}
 .step{margin-top:12px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}

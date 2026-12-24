@@ -1,7 +1,7 @@
 // Reads, checks and cleans an object file. Files come from strangers' AIs: treat them as data only.
 import { bbox, ringArea, lonLatToMetres } from './geometry.mjs';
 
-export const LIMITS = { bytes: 400_000, shapes: 600, points: 20_000, maxMetres: 2_600_000, minMetres: 0.01 };
+export const LIMITS = { bytes: 400_000, shapes: 600, points: 20_000, maxMetres: 2_600_000, minMetres: 0.01, zoomMetres: 300_000 };
 const COLOR = /^#[0-9a-f]{6}$/i;
 const num = v => typeof v === 'number' && Number.isFinite(v);
 const pt = p => Array.isArray(p) && p.length === 2 && num(p[0]) && num(p[1]);
@@ -64,12 +64,17 @@ export function readObject(input) {
   if (areaRatio && Math.abs(areaRatio - 1) > 0.05)
     warnings.push(`The outline's area is ${Math.round(Math.abs(areaRatio - 1) * 100)}% ${areaRatio < 1 ? 'smaller' : 'larger'} than the published area.`);
 
+  // Zoomable objects go on the Moon and in the zoom panels. The rest only go on the Moon.
+  let zoomable = typeof raw.zoomable === 'boolean' ? raw.zoomable : longest <= 100_000;
+  if (zoomable && longest > LIMITS.zoomMetres) { zoomable = false; warnings.push('It is too big for the zoom panels (limit 300 km), so it goes on the Moon only.'); }
+  if (!zoomable && longest < 3000) warnings.push('The file says this is a Moon-only object, but it is too small to see there without the zoom panels.');
+
   const sources = (Array.isArray(raw.sources) ? raw.sources : []).slice(0, 8)
     .map(x => ({ title: text(x?.title, 120), url: /^https:\/\//.test(x?.url) ? String(x.url).slice(0, 300) : '' })).filter(x => x.title);
   if (!sources.length) warnings.push('No sources are listed for the size.');
   const id = (text(raw.id, 60) || name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'object';
   return { errors, warnings, object: {
-    format: 'moon-scale-object', version: 1, id, name, subtitle: text(raw.subtitle, 40), color, kind, size_m: size,
+    format: 'moon-scale-object', version: 1, id, name, subtitle: text(raw.subtitle, 40), color, kind, zoomable, size_m: size,
     published_area_km2: published, area_km2, top, side, sources, accuracy_note: text(raw.accuracy_note, 300),
     ...(num(raw.zoom_anchor_y_m) ? { zoom_anchor_y_m: raw.zoom_anchor_y_m } : {}) } };
 

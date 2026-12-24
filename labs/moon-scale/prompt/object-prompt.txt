@@ -8,7 +8,15 @@ HOW TO WORK
 3. Pick a kind:
    - "area" for places seen from above: countries, states, cities, islands, lakes, parks, craters.
    - "structure" for things that stand up: buildings, bridges, ships, vehicles, animals, people, objects.
-4. Draw it, check it, then reply with the finished file.
+4. Decide if it is zoomable (see ZOOM below) and set "zoomable" to true or false.
+5. Draw it, check it, then reply with the finished file.
+
+ZOOM
+The app has a photo of the Moon and, under it, 41 zoom panels that close in step by step. Every object goes on the Moon. Zoomable objects also go in the zoom panels.
+- "zoomable": true for anything up to 100 km across: cities, small islands, lakes, parks, buildings, bridges, ships, vehicles, animals, people, objects. They are tiny or invisible on the photo, so people need the panels to see them.
+- "zoomable": false for anything more than 100 km across: countries, states, big islands, big lakes. They are easy to see on the photo.
+- If it is true, draw for a close look. The last panel can fill the screen with the object, so include the parts people would recognize up close. A zoomable structure needs a good "side" view, because the later panels look from the ground.
+- Don't write any code for this. The app reads "zoomable", builds the panels and adds the buttons. "Hide zoom" takes the object out of the panels and leaves it on the Moon. "Hide" removes it from both.
 
 FILE RULES
 - One JSON object. No comments, no trailing commas, no code. Under 400 KB.
@@ -17,6 +25,7 @@ FILE RULES
 - Colors are six-digit hex, like "#8cd9ff". Use the object's real colors where it has them. Avoid very dark colors, because the background is nearly black.
 - name: 24 characters or fewer. subtitle: 28 or fewer, or "".
 - sources: a list of {"title", "url"} for the pages you really used. url must start with https:// or be "".
+- zoomable: true or false, without quotes. Always include it.
 - published_area_km2: the official area for an area object. Use null for a structure.
 
 TOP VIEW (required): "top" is a list of shapes seen from straight above. x goes east or right, y goes north or up. Center it on 0, 0.
@@ -39,9 +48,10 @@ CHECK BEFORE YOU REPLY
 - The top drawing's width and depth, and the side drawing's width and height, match size_m within 5%.
 - An area's outline is within 5% of published_area_km2.
 - Every polygon goes around in order and doesn't cross itself.
+- "zoomable" is true or false and matches the size rule.
 - The JSON is valid.
 
-EXAMPLE OF AN AREA
+EXAMPLE OF AN AREA (Moon only)
 {
   "format": "moon-scale-object",
   "version": 1,
@@ -50,6 +60,7 @@ EXAMPLE OF AN AREA
   "subtitle": "US state",
   "color": "#8cd9ff",
   "kind": "area",
+  "zoomable": false,
   "size_m": {"width": 609000, "depth": 446000, "height": 0},
   "published_area_km2": 269601,
   "top": [
@@ -60,7 +71,7 @@ EXAMPLE OF AN AREA
   "accuracy_note": "The border follows lines of latitude and longitude, so few points are needed."
 }
 
-EXAMPLE OF A STRUCTURE
+EXAMPLE OF A STRUCTURE (zoomable)
 {
   "format": "moon-scale-object",
   "version": 1,
@@ -69,6 +80,7 @@ EXAMPLE OF A STRUCTURE
   "subtitle": "40 ft standard",
   "color": "#e07a3f",
   "kind": "structure",
+  "zoomable": true,
   "size_m": {"width": 12.19, "depth": 2.44, "height": 2.59},
   "published_area_km2": null,
   "top": [
@@ -85,4 +97,4 @@ EXAMPLE OF A STRUCTURE
 }
 
 YOUR REPLY
-If you can create files, make one named after the object, ending in .json. Otherwise put the whole file in one code block. After it, add one short sentence saying where the size came from. I'll load the file into the app.
+If you can create files, make one named after the object, ending in .json. Otherwise put the whole file in one code block. After it, add one short sentence saying where the size came from and whether it is zoomable. I'll load the file into the app.

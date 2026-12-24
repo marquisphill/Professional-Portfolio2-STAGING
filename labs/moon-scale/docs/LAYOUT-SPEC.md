@@ -28,6 +28,8 @@ All text is bold, with a soft black outline (5 units, 75% black).
 
 ## Track and panels
 
+If the visitor hides all the zoom panels, the track, the first box, its beam and "Follow the line" go too, and the math box moves up under the photo.
+
 - The orange line is at x = 1611.48 from the Moon to the finale. It never moves.
 - Panels 1 to 40: x 722.3, y 1235 + 218 x (n - 1), size 1170 x 190, white 2-unit border.
 - In each panel: next-view box in orange (3.2 wide, black halo), thin orange line from the panel top to the box, then a thick 5-unit line with an arrowhead down to the next panel.

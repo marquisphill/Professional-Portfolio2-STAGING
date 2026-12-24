@@ -38,10 +38,10 @@
     <button class="close" id="close-objects" aria-label="Close"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1l-8 8" stroke="#fff" stroke-width="1.8"/></svg></button></div>
   <div class="win-inner">
     <section><h3>On the Moon</h3><p class="hint">Up to five. The app lines them up from biggest to smallest.</p><ul class="rows" id="moon-rows"></ul></section>
-    <section><h3>In the zoom</h3><p class="hint">Three objects. The app sorts them into large, medium and small.</p><ul class="rows" id="zoom-rows"></ul><div id="zoom-warn"></div></section>
+    <section><h3>On the Moon and in the zoom</h3><p class="hint">Three objects, sorted into large, medium and small. They show on the Moon too. <b>Hide zoom</b> takes one out of the panels and keeps it on the Moon. <b>Hide</b> removes it everywhere.</p><div class="btns"><button class="wbtn" id="all-zoom">Hide the zoom panels</button></div><ul class="rows" id="zoom-rows"></ul><div id="zoom-warn"></div></section>
 
     <section id="add"><h3>Add an object</h3>
-      <p class="step"><b>1. Copy the prompt.</b> Give it to your own AI, and replace the <b>NEEDS INPUT</b> part with your object.</p>
+      <p class="step"><b>1. Copy the prompt.</b> Give it to your own AI, and replace the <b>NEEDS INPUT</b> part with your object. Your AI works out if it can zoom, and the app adds the zoom panels for you.</p>
       <div class="btns"><button class="wbtn default" id="copy-prompt">Copy the prompt</button></div>
       <details id="prompt-details"><summary>Read the prompt</summary><textarea id="prompt-text" readonly rows="10" aria-label="The prompt"></textarea></details>
       <p class="step"><b>2. Bring back the file.</b> Paste the whole reply, or choose or drop the .json file.</p>

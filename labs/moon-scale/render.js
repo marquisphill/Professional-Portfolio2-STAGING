@@ -161,8 +161,9 @@ function moonShape(o, normal, at, sw, alpha) {
 }
 
 /* ---------- the plan for a scene ---------- */
-/** scene: { moon: [objects], zoom: [three objects], hidden: Set of ids in the order they were hidden } */
-export function buildModel({ moon, zoom, hidden }) {
+/** scene: { moon: [objects], zoom: [three objects], hidden: Set of ids in the order they were hidden,
+    zoomOff: Set of zoom ids that stay on the Moon but leave the panels } */
+export function buildModel({ moon, zoom, hidden, zoomOff = new Set() }) {
   const { large, medium, small, warnings } = pickZoomRoles(zoom), plan = planZoom(large, medium, small);
   // Hidden objects keep their place. They only give it up, in the order they were hidden, when something can't fit.
   let list = [...moon], r = planMoon(list, large, plan.center);
@@ -170,7 +171,7 @@ export function buildModel({ moon, zoom, hidden }) {
   const shown = o => !hidden.has(o.id);
   const pts = extent(large.top).map(([x, y]) => [x / 1000, y / 1000]), onMoon = placeOnMoon(pts, plan.normal), box = bbox(onMoon.px);
   const largeFits = onMoon.visible && box.y1 <= 1215 && box.x0 >= 40;
-  return { large, medium, small, plan, warnings, shown, placed: r.placed, visible: r.placed.filter(p => shown(p.object)),
+  return { large, medium, small, plan, warnings, shown, zoomed: o => shown(o) && !zoomOff.has(o.id), panels: !zoom.every(o => zoomOff.has(o.id)), placed: r.placed, visible: r.placed.filter(p => shown(p.object)),
     overflow: [...r.overflow, ...(largeFits ? [] : [large])].filter(shown), largeFits, largeBox: box,
     original: [large, medium, small].map(o => o.id).join() === DEFAULT_ZOOM };
 }
@@ -216,7 +217,7 @@ export function drawPhoto(m, moonSrc) {
   if (circle) svg.push(el('path', { d: pathOf(circle.px), fill: 'none', stroke: BLUE, 'stroke-opacity': .8, 'stroke-width': 2, 'stroke-dasharray': '12 8' }));
 
   // The first beam and box
-  svg.push(...beam(quad, PANEL_X, PANEL_X + P.width, top), orangeBox(quad, 2.6));
+  if (m.panels) svg.push(...beam(quad, PANEL_X, PANEL_X + P.width, top), orangeBox(quad, 2.6));
 
   // Names. Big shapes carry their own name; the rest get a label above and a thin line down.
   const labels = [], leads = [], later = [], put = (...n) => svg.push(...n);
@@ -269,8 +270,8 @@ export function drawPhoto(m, moonSrc) {
     return { total, out };
   });
   put(...(tries[1].total < tries[0].total ? tries[1] : tries[0]).out);
-  put(text('Biggest to smallest, left to right. All at one true scale.', 50, 60, 28),
-    text('FOLLOW THE LINE', 24, 1262, 30, OR), text('Each box opens into', 24, 1296, 20), text('the view below it', 24, 1322, 20));
+  put(text('Biggest to smallest, left to right. All at one true scale.', 50, 60, 28));
+  if (m.panels) put(text('FOLLOW THE LINE', 24, 1262, 30, OR), text('Each box opens into', 24, 1296, 20), text('the view below it', 24, 1322, 20));
   return svg;
 }
 /** Circle with the same area as the biggest object on the Moon, when that object is an area. */
@@ -307,14 +308,14 @@ function drawScene(m, v, win) {
   const M = m.medium.size_m, S = m.small.size_m;
   if (sideView) {
     g.push(rect(win[0], win[1], win[2] - win[0], win[3] - win[1], { fill: '#030305' }), rect(win[0], ground, win[2] - win[0], win[3] - ground, { fill: '#5c5c5e' }));
-    if (m.shown(m.medium)) g.push(drawShapes(m.medium.side, { ox: TX - (plan.gapMS + M.width / 2) * k, oy: ground, k, win }));
-    if (m.shown(m.small)) g.push(drawShapes(m.small.side, { ox: TX + S.width / 2 * k, oy: ground, k, win }));
+    if (m.zoomed(m.medium)) g.push(drawShapes(m.medium.side, { ox: TX - (plan.gapMS + M.width / 2) * k, oy: ground, k, win }));
+    if (m.zoomed(m.small)) g.push(drawShapes(m.small.side, { ox: TX + S.width / 2 * k, oy: ground, k, win }));
   } else {
     g.push(rect(win[0], win[1], win[2] - win[0], win[3] - win[1], { fill: '#333336' }));
     const L = m.large, area = L.kind === 'area';
-    if (m.shown(L)) g.push(drawShapes(L.top, { ox: TX - plan.targetX * 1000 * k, oy: ground + plan.anchorY * 1000 * k, k, win, recolor: area ? f => f === L.color ? '#adbfdb' : f : null }));
-    if (m.shown(m.medium)) g.push(drawShapes(m.medium.top, { ox: TX + (plan.mediumX - plan.targetX) * 1000 * k, oy: ground, k, win }));
-    if (m.shown(m.small)) g.push(drawShapes(m.small.top, { ox: TX + S.width / 2 * k, oy: ground, k, win }));
+    if (m.zoomed(L)) g.push(drawShapes(L.top, { ox: TX - plan.targetX * 1000 * k, oy: ground + plan.anchorY * 1000 * k, k, win, recolor: area ? f => f === L.color ? '#adbfdb' : f : null }));
+    if (m.zoomed(m.medium)) g.push(drawShapes(m.medium.top, { ox: TX + (plan.mediumX - plan.targetX) * 1000 * k, oy: ground, k, win }));
+    if (m.zoomed(m.small)) g.push(drawShapes(m.small.top, { ox: TX + S.width / 2 * k, oy: ground, k, win }));
   }
   return { nodes: g, ground };
 }
@@ -337,12 +338,12 @@ const allOfLarge = (m, v) => { // is the whole large object inside this window?
 /* ---------- captions ---------- */
 export function caption(m, i) {
   const { plan } = m;
-  if (i === 40) return { number: 41, width: width(plan.finale.widthM) + ' across', see: m.original ? (m.shown(m.small) ? 'The flag' : '') : m.shown(m.small) ? inWords(m.small)[0].toUpperCase() + inWords(m.small).slice(1) : '', compare: '', zoom: zoomText(plan.finale.zoom) };
+  if (i === 40) return { number: 41, width: width(plan.finale.widthM) + ' across', see: m.original ? (m.zoomed(m.small) ? 'The flag' : '') : m.zoomed(m.small) ? inWords(m.small)[0].toUpperCase() + inWords(m.small).slice(1) : '', compare: '', zoom: zoomText(plan.finale.zoom) };
   const v = plan.views[i], k = v.pxPerM, [L, M, S] = [m.large, m.medium, m.small], isTop = v.kind === 'top';
   const firstSide = !isTop && plan.views[i - 1]?.kind === 'top';
   const mw = Math.max(M.size_m.width, isTop ? M.size_m.depth : M.size_m.height) * k, sw = Math.max(S.size_m.width, isTop ? S.size_m.depth : S.size_m.height) * k;
   let see;
-  const ok = (...o) => o.every(m.shown);
+  const ok = (...o) => o.every(m.zoomed);
   if (m.original && ok(L, M, S)) see = originalWords(v);
   else if (firstSide) see = 'Same scale, now seen from the ground';
   else {
@@ -359,7 +360,7 @@ export function caption(m, i) {
   }
   // How big one object is next to the whole view
   let ref = plan.mode === 'turn' ? (isTop ? M : S) : M.size_m.width < v.widthM ? M : S;
-  if (!m.shown(ref)) ref = null;
+  if (!m.zoomed(ref)) ref = null;
   const n = ref && v.widthM / (CLOTH[ref.id] ?? ref.size_m.width);
   const compare = !ref ? '' : n < 1.05 ? `${short(ref)} fills the view width` : `${short(ref)} = 1/${commas(n >= 10 ? two(n) : r1(n))} of the view width`;
   return { number: i + 1, width: width(v.widthM) + ' across', see, compare, zoom: zoomText(v.zoom) };
@@ -394,10 +395,10 @@ export function drawPanel(m, i, { bare = false } = {}) {
   };
 
   if (isTop) {
-    const mw = M.width * k, sBig = Math.max(S.width, S.depth) * k, showS = m.shown(m.small) && (atTurn || (plan.mode === 'top' && mw >= 200) || (plan.mode === 'top' && !m.shown(m.medium) && sBig >= 3));
+    const mw = M.width * k, sBig = Math.max(S.width, S.depth) * k, showS = m.zoomed(m.small) && (atTurn || (plan.mode === 'top' && mw >= 200) || (plan.mode === 'top' && !m.zoomed(m.medium) && sBig >= 3));
     if (showS && sBig < 14) inner.push(ring(atTurn && sBig < 3 ? TX : TX + sw / 2, mid, 8, OR));
     if (showS && sw < 110) { if (atTurn && sBig < 14) nameRight(m.small, 20, mid, null, TX + 18); else nameRight(m.small, 20, mid, TX + Math.max(sw + 5, 12), TX + Math.max(sw, 14) + 28); }
-    if (m.shown(m.medium)) {
+    if (m.zoomed(m.medium)) {
       if (Math.max(mw, M.depth * k) < 14) inner.push(ring((mL + mR) / 2, mid, 11, WH, 2.5));
       if (showS) {
         const s = short(m.medium), w = textWidth(s, 22), cands = [{ s, x: mL - w - 28, y: mid + 8, size: 22 }];
@@ -406,7 +407,7 @@ export function drawPanel(m, i, { bare = false } = {}) {
       } else if (mw < 120) nameRight(m.medium, 20, mid, (mL + mR) / 2 + Math.max(mw / 2 + 4, 12), TX + 76);
       else nameRight(m.medium, 20, mid, null, TX + 22);
     }
-    const lb = m.shown(m.large) && largeInView(m, v, win);
+    const lb = m.zoomed(m.large) && largeInView(m, v, win);
     if (lb) {
       const s = short(m.large), w = textWidth(s, 26), lx = lb.x0 - (m.original ? 84 : w + 16);
       const cands = m.original ? [lx > X + 14 ? { s, x: lx, y: Y + 98, size: 26 } : { s, x: X + 16, y: Y + 36, size: 26 }] : [];
@@ -419,11 +420,11 @@ export function drawPanel(m, i, { bare = false } = {}) {
     }
   } else {
     const sBig = Math.max(S.width, S.height) * k, near = m.original ? 3 : 14, circled = sBig < near;
-    if (m.shown(m.small)) {
+    if (m.zoomed(m.small)) {
       if (circled) inner.push(ring(TX + sw / 2, ground - Math.max(S.height * k / 2, .1), 8, OR));
       if (sw < 42) { const y = Math.max(Y + 22, ground - Math.max(.82 * S.height * k, 8)); nameRight(m.small, 20, y, TX + Math.max(sw * 1.05, 3) + (circled ? 10 : 5), TX + 82); }
     }
-    if (m.shown(m.medium)) {
+    if (m.zoomed(m.medium)) {
       const roof = ground - M.height * k, cut = mL <= X, s = cut && m.medium.id === 'metlife-stadium' ? 'stadium wall' : short(m.medium), size = cut ? 22 : 20;
       const y = roof > Y + 56 ? roof - 9 : cut ? Y + 34 : Math.max(roof, Y) + 28, x = cut ? X + 16 : mL + (roof > Y + 56 ? 4 : 14);
       const cands = [{ s, x, y, size }];
@@ -451,7 +452,7 @@ export function drawFinale(m) {
   const { plan } = m, v = { ...plan.finale }, k = v.pxPerM, S = m.small.size_m, M = m.medium.size_m, win = [F.x, F.y, F.x + F.width, F.y + F.height];
   const { nodes, ground } = drawScene(m, v, win), g = [...nodes], c = caption(m, 40), sideView = v.kind === 'side';
   const wx = TX - plan.gapMS * k, sw = S.width * k, sh = (sideView ? S.height : S.depth) * k, mh = (sideView ? M.height : M.depth) * k;
-  const base = sideView ? ground : ground + sh / 2, top = base - sh, mTop = sideView ? ground - mh : ground - mh / 2, sShown = m.shown(m.small), mShown = m.shown(m.medium);
+  const base = sideView ? ground : ground + sh / 2, top = base - sh, mTop = sideView ? ground - mh : ground - mh / 2, sShown = m.zoomed(m.small), mShown = m.zoomed(m.medium);
   g.push(line([[TX, F.y], [TX, Math.max(F.y, top)]], 1.6, OR, .55));
   if (mShown) {
     const s = m.medium.id === 'metlife-stadium' && sideView ? 'stadium wall' : short(m.medium), y = Math.min(F.y + F.height - 80, Math.max(F.y + 44, mTop > F.y + 60 ? mTop - 14 : mTop + 40));
@@ -525,11 +526,16 @@ export function blocks(moonSrc) {
   return list;
 }
 export const blockSvg = (b, kids) => el('svg', { viewBox: `0 ${b.y} 1920 ${b.h}`, 'aria-hidden': 'true', focusable: 'false' }, kids);
+/** Without the zoom panels, the math box moves up under the photo. */
+const MATH_UP = 1300;
+export const pageHeight = m => m.panels ? LAYOUT.height : MATH_UP + LG.height + 20;
+export const blockTop = (m, b) => b.id === 'math' && !m.panels ? MATH_UP - 2 : b.y;
+export const blockShown = (m, b) => b.id !== 'view' || m.panels;
 /** The whole image as one SVG, for downloads. */
 export function wholeSvg(m, moonData, fontData) {
-  const style = el('style');
+  const H = pageHeight(m), style = el('style');
   style.textContent = `@font-face{font-family:MoonSans;font-weight:bold;src:url(${fontData}) format("woff2")}`;
-  return el('svg', { xmlns: NS, viewBox: `0 0 ${LAYOUT.width} ${LAYOUT.height}`, width: LAYOUT.width, height: LAYOUT.height }, style, rect(0, 0, LAYOUT.width, LAYOUT.height, { fill: '#080a0f' }), blocks(moonData).map(b => b.draw(m)));
+  return el('svg', { xmlns: NS, viewBox: `0 0 ${LAYOUT.width} ${H}`, width: LAYOUT.width, height: H }, style, rect(0, 0, LAYOUT.width, H, { fill: '#080a0f' }), blocks(moonData).filter(b => blockShown(m, b)).map(b => el('g', { transform: `translate(0 ${blockTop(m, b) - b.y})` }, b.draw(m))));
 }
 /** A single view for the enlarged window. */
 export function enlarged(m, i) {
