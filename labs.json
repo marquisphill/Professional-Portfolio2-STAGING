@@ -5,10 +5,10 @@
     {
       "slug": "moon-scale",
       "title": "Moon scale",
-      "summary": "Real measurements, not sample data. See Texas, Portugal, a football stadium and the Apollo flag on a photo of the Moon at one true scale, with a 41-step zoom. Swap or hide objects, or add your own with any AI.",
+      "summary": "Sample data, not real results. See Texas, Portugal, a football stadium and the Apollo flag on a photo of the Moon at one true scale, with a 41-step zoom. Swap or hide objects, or add your own with any AI.",
       "date": "2026-12-24",
       "url": "labs/moon-scale/",
-      "sample_data": false
+      "sample_data": true
     },
     {
       "slug": "pano-recycle-bin",
