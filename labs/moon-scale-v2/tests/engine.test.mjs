@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
 import * as G from '../engine/geometry.mjs'; import * as O from '../engine/object-format.mjs'; import * as Z from '../engine/plan.mjs'; import * as D from '../engine/debt.mjs';
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
-const load = id => { const r = O.readObject(read(`../objects/${id}.json`)); assert.deepEqual(r.errors, []); return r.object; };
+const DESCRIBE = { describe: true }, load = id => { const r = O.readObject(read(`../objects/${id}.json`), DESCRIBE); assert.deepEqual(r.errors, []); return r.object; };
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ''} got ${a}, want ${b}`);
 const scene = JSON.parse(read('./original-scene.json'));
 const [L, M, S] = [scene.zoom.large, scene.zoom.medium, scene.zoom.small].map(load);
@@ -41,7 +41,7 @@ test('an object that cannot fit is reported, not shrunk', () => {
 });
 test('the prompt has exactly one blank to fill', () => {
   const p = read('../prompt/object-prompt.txt'); assert.equal(p.split('NEEDS INPUT').length - 1, 1); assert.match(p, /\[NEEDS INPUT:[^\]]+\]/);
-  const ex = [...p.matchAll(/^\{\n[\s\S]*?^\}/gm)].map(m => O.readObject(m[0])); assert.ok(ex.length >= 2); ex.forEach(r => assert.deepEqual([r.errors, r.warnings], [[], []]));
+  const ex = [...p.matchAll(/^\{\n[\s\S]*?^\}/gm)].map(m => O.readObject(m[0], DESCRIBE)); assert.ok(ex.length === 3); ex.forEach(r => assert.deepEqual([r.errors, r.warnings], [[], []]));
 });
 test('rectangles and ellipses count towards area and can be matched to it', () => {
   const r = O.readObject({ format: 'moon-scale-object', version: 1, name: 'Crater', kind: 'area', size_m: { width: 2000, depth: 1000, height: 0 }, published_area_km2: 2, top: [{ type: 'ellipse', cx: 5, cy: 5, rx: 1000, ry: 500 }], sources: [{ title: 't' }] });
@@ -54,7 +54,7 @@ test('zoomable objects are told apart from Moon-only ones', () => {
   assert.equal(f(200e3, { zoomable: true }).object.zoomable, true); assert.equal(f(50e3, { zoomable: false }).object.zoomable, false); assert.equal(f(500, { zoomable: 'no' }).object.zoomable, true);
   const big = f(900e3, { zoomable: true }); assert.equal(big.object.zoomable, false); assert.equal(big.warnings.length, 1);
   assert.equal(f(500, { zoomable: false }).warnings.length, 1);
-  const p = read('../prompt/object-prompt.txt'), ex = [...p.matchAll(/^\{\n[\s\S]*?^\}/gm)].map(m => JSON.parse(m[0]).zoomable); assert.deepEqual(ex, [false, true]);
+  const p = read('../prompt/object-prompt.txt'), ex = [...p.matchAll(/^\{\n[\s\S]*?^\}/gm)].map(m => JSON.parse(m[0]).zoomable); assert.deepEqual(ex, [false, true, false]);
 });
 test('share of the Moon', () => {
   assert.equal(O.moonShare(load('texas')), '1.8%'); assert.equal(O.moonShare(load('kazakhstan')), '7.1%'); assert.match(O.moonShare(load('boeing-747')), /^1 in \d+ billion$/);
@@ -140,4 +140,15 @@ test('big places share the Moon without touching, and the biggest always goes on
   const r = Z.planWrap([place('A', 3.2e6, 2.6e6), place('B', 3e6, 2.4e6), place('C', 8e5, 8e5)]); assert.deepEqual(r.overflow, []);
   for (const p of r.placed) { assert.ok(p.hidden <= .6); assert.ok(p.box.x0 >= G.DISC.x0 - 1 && p.box.x1 <= G.DISC.x1 + 1 && p.box.y1 <= G.DISC.y1 + 1); }
   assert.ok(Z.planWrap([ocean, place('Other', 9e6, 9e6)]).overflow.length === 1);
+});
+test('every library object has a category and shows its math', () => {
+  const cats = JSON.parse(read('../categories.json')).map(c => c.id); assert.equal(new Set(cats).size, cats.length);
+  for (const o of full) { assert.ok(cats.includes(o.category), o.id); assert.ok(o.description.math.length >= 1 && o.description.guesses.length >= 1, o.id); assert.ok(o.sources.length, o.id); }
+  const d = D.makeDebt(load(D.DEBT_ID), 2500).description; assert.equal(d.math[3].text, '2,500 × 0.10922 mm = 27.3 cm.'); assert.match(d.summary, /you typed/);
+  assert.deepEqual(D.makeDebt(load(D.DEBT_ID), D.DEBT_START).description, load(D.DEBT_ID).description);
+});
+test('a new object needs a description, but an older saved one still opens', () => {
+  const old = { ...JSON.parse(read('../objects/cat.json')), description: undefined };
+  assert.deepEqual(O.readObject(old).errors, []); assert.equal(O.readObject(old).object.description, null); assert.equal(O.readObject(old, DESCRIBE).errors.length, 3);
+  const odd = O.readObject({ ...old, description: { summary: 'x', math: [{ title: 'a', text: 'b'.repeat(999) }, null, { title: 5 }], guesses: 'no' } }, DESCRIBE); assert.equal(odd.errors.length, 1);
 });

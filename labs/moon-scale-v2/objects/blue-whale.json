@@ -3,7 +3,7 @@
  "version": 1,
  "id": "blue-whale",
  "name": "Blue whale",
- "subtitle": "30 m adult",
+ "subtitle": "30 m adult", "category": "animals",
  "color": "#8fc1e8",
  "kind": "structure",
  "size_m": {
@@ -1792,5 +1792,5 @@
    "url": "https://www.seawatchfoundation.org.uk/wp-content/uploads/2025/10/Blue-Whale.pdf"
   }
  ],
- "accuracy_note": "30 m is a large adult; most are shorter. Body height, fluke and fin widths are estimated from proportions."
+ "description": {"summary":"The largest animal known to have lived.","math":[{"title":"Length","text":"30 m (98 ft) is a large adult."},{"title":"Flippers","text":"Up to 15% of the body length. 30 m × 0.15 = 4.5 m at most."}],"guesses":[{"title":"Which whale","text":"Most adults are shorter than 30 m."},{"title":"Height and width","text":"The 4.2 m height, the 7.8 m width across the fins and the tail width are estimated from proportions."}]}
 }

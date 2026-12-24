@@ -3,7 +3,7 @@
  "version": 1,
  "id": "kazakhstan",
  "name": "Kazakhstan",
- "subtitle": "country",
+ "subtitle": "country", "category": "countries",
  "color": "#f0a0b8",
  "kind": "area",
  "size_m": {
@@ -1319,5 +1319,5 @@
    "url": "https://www.cia.gov/the-world-factbook/about/archives/2023/field/area"
   }
  ],
- "accuracy_note": "Simplified outline. Small islands are left out."
+ "description": {"summary":"The largest country with no ocean coast. It is 2,952 km wide, and the Moon is 3,475 km across.","math":[{"title":"Outline","text":"Traced from the Natural Earth 1:10m map."},{"title":"Official area","text":"CIA World Factbook: 2,724,900 square km (1,052,089 square miles)."},{"title":"Check","text":"The outline drawn here covers 2,709,000 square km. That is 0.6% under the official area."},{"title":"Size on the Moon","text":"2,952 km from west to east and 1,651 km from south to north. Flat maps stretch places, so this one is drawn to keep the area true."}],"guesses":[{"title":"Border","text":"Simplified. Small islands are left out."}]}
 }

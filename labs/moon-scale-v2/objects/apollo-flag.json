@@ -4,6 +4,7 @@
  "id": "apollo-flag",
  "name": "Flag",
  "subtitle": "Apollo 11 flag",
+ "category": "space",
  "color": "#ffffff",
  "kind": "structure",
  "size_m": {
@@ -569,5 +570,23 @@
    "url": "https://paperspast.natlib.govt.nz/newspapers/CHP19690708.2.117"
   }
  ],
- "accuracy_note": "All 8 ft of pole is shown above ground. The real pole was pushed partly into the soil."
+ "description": {
+  "summary": "The flag from the first Moon landing.",
+  "math": [
+   {
+    "title": "Flag",
+    "text": "3 × 5 ft. 5 ft × 0.3048 = 1.52 m wide."
+   },
+   {
+    "title": "Pole",
+    "text": "8 ft. 8 × 0.3048 = 2.44 m tall."
+   }
+  ],
+  "guesses": [
+   {
+    "title": "Pole",
+    "text": "All 8 ft is shown. The real pole was pushed partly into the ground, so it stood lower."
+   }
+  ]
+ }
 }

@@ -14,7 +14,9 @@ One JSON file per object. `engine/object-format.mjs` is the authority, and `prom
 | `top` | Shapes from above. Required. |
 | `side` | Shapes from the ground. Required for a structure. |
 | `sources` | List of `{ title, url }` |
-| `accuracy_note` | What is approximate |
+| `description` | `summary` (240 characters), `math` and `guesses`. The last two are lists of `{ title, text }`, at most 10 each. Required for new objects. |
+| `category` | Library objects only. An id from `categories.json`. |
+| `accuracy_note` | Old. Only shown for objects made before `description` existed. |
 | `zoom_anchor_y_m` | Optional. Where the row of smaller objects meets this object's right edge. Only used by New York City. |
 
 Shapes: `geo_polygon` (top view only, longitude/latitude), `polygon`, `rect`, `ellipse`, `star`, `line`. `min_px_per_m` hides fine detail until the view is close enough.
@@ -33,9 +35,15 @@ All of them count towards the limit of 5. Longitudes can go past 180 for places 
 
 `readObject` centers each view, turns longitude/latitude into metres with area kept true, drops unknown fields and returns warnings when the drawing and the stated size disagree by more than 5%. The drawing is what gets shown, so show those warnings to the visitor.
 
-## Built-in objects
+## The description
 
-Put a file in `objects/` and run `node build.mjs`. It checks every file and packs them into `library.json`, which is what the page loads. The new object shows up in the Full range list by itself. It starts hidden in the default scene unless `scene-default.json` lists its id under `show`.
+Every object explains its own size: what it is (`summary`), the steps from the real numbers to `size_m` (`math`), and what is estimated or a choice (`guesses`). The app shows it in the lists and before an object is added. `readObject(file, { describe: true })` refuses a file without all three. The build and the Add object window use it. Objects already saved in a browser still open without one.
+
+Your Debt's description is written by `engine/debt.mjs`, because the amount can change. `objects/your-debt.json` holds the same words for the starting amount.
+
+## Library objects
+
+Put a file in `objects/` with a `category`, and run `node build.mjs`. It checks every file and packs them into `library.json`, which is what the page loads. The new object shows up in its category by itself. To add a category, add it to `categories.json`. One with no objects shows as "Coming soon". It starts hidden in the default scene unless `scene-default.json` lists its id under `show`.
 
 Ids must be unique, and can't start with `my-`. That is kept for objects visitors make.
 

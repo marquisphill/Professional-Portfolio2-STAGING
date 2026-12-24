@@ -3,7 +3,7 @@
  "version": 1,
  "id": "metlife-stadium",
  "name": "Stadium",
- "subtitle": "MetLife Stadium",
+ "subtitle": "MetLife Stadium", "category": "landmarks",
  "color": "#a7b3c9",
  "kind": "structure",
  "size_m": {
@@ -749,5 +749,5 @@
    "url": "https://skyscraperpage.com/b169199"
   }
  ],
- "accuracy_note": "Overall size is accurate. Seating and wall pattern are a simple sketch."
+ "description": {"summary":"MetLife Stadium in New Jersey.","math":[{"title":"Size from above","text":"277 × 225 m, from the Institution of Civil Engineers."},{"title":"Height","text":"177 ft to the roof. 177 × 0.3048 = 54 m."}],"guesses":[{"title":"Seats and walls","text":"A simple sketch."}]}
 }

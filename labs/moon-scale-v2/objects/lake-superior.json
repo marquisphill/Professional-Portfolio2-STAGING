@@ -4,6 +4,7 @@
  "id": "lake-superior",
  "name": "Lake Superior",
  "subtitle": "largest Great Lake",
+ "category": "places",
  "color": "#6fb8ff",
  "kind": "area",
  "size_m": {
@@ -861,5 +862,31 @@
    "url": "https://www.nps.gov/piro/learn/nature/lake-superior.htm"
   }
  ],
- "accuracy_note": "Simplified shoreline. Islands under 40 km2 are left out."
+ "description": {
+  "summary": "The largest of the Great Lakes.",
+  "math": [
+   {
+    "title": "Outline",
+    "text": "Traced from the GSHHG shoreline data."
+   },
+   {
+    "title": "Official area",
+    "text": "National Park Service: 82,100 square km (31,699 square miles)."
+   },
+   {
+    "title": "Check",
+    "text": "The outline drawn here covers 82,310 square km. That is 0.3% over the official area."
+   },
+   {
+    "title": "Size on the Moon",
+    "text": "590 km from west to east and 287 km from south to north. Flat maps stretch places, so this one is drawn to keep the area true."
+   }
+  ],
+  "guesses": [
+   {
+    "title": "Shore",
+    "text": "Simplified. Islands under 40 square km are left out."
+   }
+  ]
+ }
 }

@@ -1,5 +1,5 @@
 // Reads, checks and cleans an object file. Files come from strangers' AIs: treat them as data only.
-import { bbox, ringArea, lonLatToMetres } from './geometry.mjs?v=c516cf55';
+import { bbox, ringArea, lonLatToMetres } from './geometry.mjs?v=4333a7e1';
 
 export const LIMITS = { bytes: 400_000, shapes: 600, points: 20_000, maxMetres: 3e12, maxArea: 26_000_000, moonMetres: 3_000_000, minMetres: 0.01, zoomMetres: 300_000 };
 /** Too big to lie on the Moon, so it stands beside it. Places never do: they wrap around the Moon instead. */
@@ -17,8 +17,18 @@ export function extractJson(input) {
   catch { throw new Error('That file is not valid JSON. Ask your AI to fix it and send the whole file again.'); }
 }
 
-/** Returns { object, errors, warnings }. `object` is null if there are errors. All lengths are metres. */
-export function readObject(input) {
+/** The words and the math that go with an object, or null. Every step is { title, text }. */
+function readDescription(raw) {
+  const steps = list => (Array.isArray(list) ? list : []).slice(0, 10).map(s => ({ title: text(s?.title, 40), text: text(s?.text, 400) })).filter(s => s.title && s.text);
+  const d = { summary: text(raw?.summary, 240), math: steps(raw?.math), guesses: steps(raw?.guesses) };
+  return d.summary || d.math.length || d.guesses.length ? d : null;
+}
+
+/**
+ * Returns { object, errors, warnings }. `object` is null if there are errors. All lengths are metres.
+ * `describe`: refuse a file with no description. Used for every new object; ones a visitor saved before descriptions existed still open.
+ */
+export function readObject(input, { describe = false } = {}) {
   const errors = [], warnings = [];
   const fail = () => ({ object: null, errors, warnings });
   let raw = input;
@@ -50,6 +60,12 @@ export function readObject(input) {
   const side = cleanShapes(raw.side, 'side', color, null, budget, errors);
   if (!top.length) errors.push('The object needs at least one "top" shape.');
   if (kind === 'structure' && (!side.length || size.height <= 0)) errors.push('A structure needs "side" shapes and a height.');
+  const description = readDescription(raw.description);
+  if (describe) {
+    if (!description?.summary) errors.push('"description" needs a "summary": one or two sentences about the object.');
+    if (!description?.math.length) errors.push('"description" needs "math": the steps from the real numbers to the size drawn, each with a "title" and "text".');
+    if (!description?.guesses.length) errors.push('"description" needs "guesses": what is estimated or simplified, each with a "title" and "text".');
+  }
   if (errors.length) return fail();
 
   centre(top, true);
@@ -82,7 +98,8 @@ export function readObject(input) {
   const id = (text(raw.id, 60) || name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'object';
   return { errors, warnings, object: {
     format: 'moon-scale-object', version: 1, id, name, subtitle: text(raw.subtitle, 40), color, kind, zoomable, size_m: size,
-    published_area_km2: published, area_km2, top, side, sources, accuracy_note: text(raw.accuracy_note, 300),
+    published_area_km2: published, area_km2, top, side, sources, description, accuracy_note: text(raw.accuracy_note, 300),
+    ...(/^[a-z-]{1,40}$/.test(raw.category) ? { category: raw.category } : {}),
     ...(num(raw.zoom_anchor_y_m) ? { zoom_anchor_y_m: raw.zoom_anchor_y_m } : {}) } };
 
   function compare(label, got, want) {

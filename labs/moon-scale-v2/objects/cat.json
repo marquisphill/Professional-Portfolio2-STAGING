@@ -3,7 +3,7 @@
   "version": 1,
   "id": "cat",
   "name": "Cat",
-  "subtitle": "Adult domestic shorthair",
+  "subtitle": "Adult domestic shorthair", "category": "animals",
   "color": "#dca05b",
   "kind": "structure",
   "size_m": {
@@ -1244,5 +1244,5 @@
       "url": "https://agri.nv.gov/uploadedFiles/agrinvgov/Content/Protection/Resource_Protection/HouseCats.pdf#page=2"
     }
   ],
-  "accuracy_note": "Representative adult domestic shorthair with an extended tail. USDA reports a mean body length of 0.46 m and mean tail length of 0.30 m. The 0.25 m shoulder height falls within the published 0.20\u20130.305 m range. Overall ear-tip height (0.34 m), body width (0.17 m), pose, coat and fine anatomy are illustrative estimates; individuals vary."
+  "description": {"summary":"An ordinary adult house cat with its tail out.","math":[{"title":"Length","text":"The USDA gives a mean body length of 0.46 m and a mean tail length of 0.30 m. 0.46 + 0.30 = 0.76 m."},{"title":"Shoulder height","text":"Drawn at 0.25 m, inside the published range of 0.20 to 0.305 m."}],"guesses":[{"title":"Ears and width","text":"0.34 m to the ear tips and 0.17 m wide are estimates."},{"title":"Look","text":"The pose and coat are a sketch. Real cats vary a lot."}]}
 }

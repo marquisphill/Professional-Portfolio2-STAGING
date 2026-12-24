@@ -3,7 +3,7 @@
   "version": 1,
   "id": "lifetime-poop",
   "name": "Lifetime Poop",
-  "subtitle": "One human lifetime",
+  "subtitle": "One human lifetime", "category": "about-you",
   "color": "#976442",
   "kind": "structure",
   "zoomable": true,
@@ -872,5 +872,5 @@
       "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/sandec/publikationen/EWM/FS_Quantification_Characterisation/synthetic_human_faeces.pdf#page=3"
     }
   ],
-  "accuracy_note": "Calculated from 0.128 kg median daily wet fecal mass × 365.25 days × 73.3 years = 3426.9 kg. At the published nominal fresh fecal density of 1060 kg/m³, volume is 3.2329 m³. Rendered as a compact hemisphere with radius (3V/(2π))^(1/3); actual accumulated feces would not form a unique shape and output varies by age, diet and person. The constant daily rate across childhood and adulthood is an approximation; no gaps, drying or decomposition are assumed."
+  "description": {"summary":"Everything an average person poops in a lifetime, in one solid half-ball.","math":[{"title":"Per day","text":"128 g, the middle value in a 2015 review of studies."},{"title":"Lifetime","text":"73.3 years, the UN's world life expectancy for 2024."},{"title":"Weight","text":"0.128 kg × 365.25 days × 73.3 years = 3,427 kg (7,555 lb)."},{"title":"Volume","text":"Fresh poop weighs 1.06 g per ml, or 1,060 kg per cubic metre. 3,427 ÷ 1,060 = 3.23 cubic metres."},{"title":"Size","text":"A half-ball with that volume is 2.31 m wide and 1.16 m tall."}],"guesses":[{"title":"Shape","text":"The half-ball is a choice. A pointier pile would be taller or wider."},{"title":"Amount","text":"It varies a lot with age, diet and person. The same review gives 250 g a day for low-income countries."},{"title":"Childhood","text":"The adult amount is used for every year, so childhood is probably counted too high."},{"title":"Drying","text":"None. It is about 75% water, so a dried pile would be much smaller."}]}
 }

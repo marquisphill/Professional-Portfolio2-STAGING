@@ -97,13 +97,32 @@ h1,h2,h3,h4,p,ul{margin:0}
 #reset{margin-top:10px}
 #find{width:100%;min-height:44px;margin-top:10px;padding:4px 10px;font:inherit;font-size:16px;color:var(--ink);background:var(--desk);border:1px solid #22402e;border-radius:4px}
 .rows{list-style:none;padding:0;margin-top:6px}
-.rows li{display:grid;grid-template-columns:44px 1fr;gap:6px 10px;padding:10px 0;border-top:1px solid var(--pane-line);content-visibility:auto;contain-intrinsic-size:auto 112px}
+.rows>li{display:grid;grid-template-columns:44px 1fr;gap:6px 10px;padding:10px 0;border-top:1px solid var(--pane-line);content-visibility:auto;contain-intrinsic-size:auto 190px}
 .rows .thumb{width:44px;height:44px;background:#333336;border-radius:4px}
-.rows b{display:block;overflow-wrap:anywhere}
+.rows>li>div>b{display:block;overflow-wrap:anywhere}
 .rows .state{font-weight:600;color:var(--ink)}
 .rows .acts{grid-column:2;display:flex;flex-wrap:wrap;gap:6px}
 .rows .acts .wbtn{min-width:72px;padding:6px 10px;white-space:nowrap}
-.rows li.off .thumb{opacity:.35}
+.rows>li.off .thumb{opacity:.35}
+.rows .about{grid-column:2;font-size:13px}
+.math summary{padding:8px 0}
+.math h5,#result h5{margin:10px 0 0;font-size:13px}
+.math .list li,#result .list li{margin-bottom:5px}
+.math a,#result a{overflow-wrap:anywhere}
+#cat-title{outline:none}
+#cat-back{margin-top:10px}
+.cats{list-style:none;padding:0;margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cats li{display:flex}
+.cats .wide{grid-column:1/-1}
+.cat{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;text-align:left;border:1px solid #22402e;border-radius:6px;background:#15241b}
+.cat:not(:disabled):is(:hover,:focus-visible){border-color:#3ddc84;background:#1a3324}
+.cat:disabled{cursor:default;background:none;border-style:dashed;color:var(--ink-soft)}
+.cat .pics{display:flex;gap:4px;min-height:44px}
+.cat:disabled .pics{display:none}
+.cat .thumb{width:44px;height:44px;background:#333336;border-radius:4px}
+.cat .hint{line-height:1.35}
+.cat .n{margin-top:auto;padding-top:4px;font-size:13px;font-weight:600;color:var(--accent)}
+.cat:disabled .n{color:var(--ink-soft)}
 .edit{grid-column:1/-1;padding:10px;border:1px solid var(--select-edge);border-radius:4px;background:var(--pane-alt)}
 .edit label{font-weight:600}
 .edit input{width:100%;min-height:44px;margin-top:4px;padding:4px 10px;font:inherit;font-size:16px;color:var(--ink);background:var(--desk);border:1px solid #22402e;border-radius:4px}
