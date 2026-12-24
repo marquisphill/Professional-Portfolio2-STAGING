@@ -1,10 +1,10 @@
 // The page: which objects show in each scene, the two lists, and adding your own objects.
-import { readObject, scaleToPublishedArea, extent, moonShare } from './engine/object-format.mjs?v=72321d94';
-import { longest, MAX_MOON, MAX_ZOOM } from './engine/plan.mjs?v=72321d94';
-import { bbox } from './engine/geometry.mjs?v=72321d94';
-import { DEBT_ID, DEBT_START, DEBT_MAX, dollars, readDollars, makeDebt } from './engine/debt.mjs?v=72321d94';
-import { buildModel, drawShapes, dim, el as svgEl } from './render.js?v=72321d94';
-import { setUpPlayer, show as showPicture, pause } from './player.js?v=72321d94';
+import { readObject, scaleToPublishedArea, extent, moonShare } from './engine/object-format.mjs?v=0919ed2e';
+import { longest, MAX_MOON, MAX_ZOOM } from './engine/plan.mjs?v=0919ed2e';
+import { bbox } from './engine/geometry.mjs?v=0919ed2e';
+import { DEBT_ID, DEBT_START, DEBT_MAX, dollars, readDollars, makeDebt } from './engine/debt.mjs?v=0919ed2e';
+import { buildModel, drawShapes, dim, el as svgEl } from './render.js?v=0919ed2e';
+import { setUpPlayer, show as showPicture, pause } from './player.js?v=0919ed2e';
 
 const KEY = 'moon-scale-2', V = new URL(import.meta.url).search; // V: this build's version, so data files are never out of date
 const $ = id => document.getElementById(id);
@@ -127,7 +127,7 @@ function debtForm() {
     debt = n; full.set(DEBT_ID, makeDebt(debtBase, n)); debtDraft = null;
     showing(DEBT_ID) ? refresh(true) : (renderList(), save());
     renderSources(); $('edit-' + DEBT_ID)?.focus();
-    say(`${dollars(n)} makes a stack ${dim(get(DEBT_ID).size_m.height)} tall.`);
+    say(`${dollars(n)} is ${get(DEBT_ID).subtitle}: a stack ${dim(get(DEBT_ID).size_m.height)} tall.`);
   };
   form.append(h('label', { for: 'debt-amount' }, 'How much do you owe, in US dollars?'), box, h('div', { className: 'btns' }, h('button', { type: 'submit', className: 'wbtn default' }, 'Save'), cancel), help);
   return form;
@@ -146,7 +146,7 @@ function row(o) {
     was ? refresh(false) : (renderList(), save()); say(`${o.name} was deleted.`);
   });
   const note = !member ? '' : !on ? 'Hidden' : misfit(o) ? "Doesn't fit" : 'Showing';
-  return h('li', { className: on ? '' : 'off' }, thumb(o), h('div', {}, h('b', {}, o.name), h('span', { className: 'hint' }, `${sizeText(o)} \u00b7 ${moonShare(o)} of the Moon`, note && h('span', { className: 'state' }, ` \u00b7 ${note}`))), h('div', { className: 'acts' }, acts), id === DEBT_ID && debtDraft !== null ? debtForm() : '');
+  return h('li', { className: on ? '' : 'off' }, thumb(o), h('div', {}, h('b', {}, o.name), h('span', { className: 'hint' }, `${id === DEBT_ID ? o.subtitle + ' \u00b7 ' : ''}${sizeText(o)} \u00b7 ${moonShare(o)} of the Moon`, note && h('span', { className: 'state' }, ` \u00b7 ${note}`))), h('div', { className: 'acts' }, acts), id === DEBT_ID && debtDraft !== null ? debtForm() : '');
 }
 function renderList() {
   const focus = document.activeElement?.id, scroller = $('objects').querySelector('.win-inner'), top = scroller.scrollTop;

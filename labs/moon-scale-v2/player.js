@@ -1,5 +1,5 @@
 // The zoom: starts on the whole Moon and glides through all 41 views in one frame that never changes size.
-import { makeCamera, moonShapes, moonLabels, frameOnMoon, drawFrame, caption, el } from './render.js?v=72321d94';
+import { makeCamera, moonShapes, moonLabels, frameOnMoon, drawFrame, caption, el } from './render.js?v=0919ed2e';
 
 const $ = id => document.getElementById(id);
 let push = 0; // views a second from the zoom lever, minus for out
