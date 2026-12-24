@@ -1,5 +1,5 @@
 // The zoom: starts on the whole Moon and glides through all 41 views in one frame that never changes size.
-import { makeCamera, moonShapes, moonLabels, frameOnMoon, drawFrame, drawBeside, caption, el } from './render.js?v=f8dafb2b';
+import { makeCamera, moonShapes, moonLabels, frameOnMoon, drawFrame, drawBeside, caption, el } from './render.js?v=c6102c36';
 
 const $ = id => document.getElementById(id);
 let push = 0; // views a second from the zoom lever, minus for out
@@ -16,7 +16,8 @@ function measure(force) {
   if (old) pos = samePlace(old, cam, pos); // same view, new screen shape
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   $('lever').style.height = Math.min(330, Math.max(170, H - Math.min(.82 * H, .5 * H + .12 * W) + 6)) + 'px'; // it sits on the ground, below the objects
-  names = moonLabels(model, cam);
+  const at = $('lever').getBoundingClientRect(); // names stay clear of the lever
+  names = moonLabels(model, cam, [{ x0: at.left - r.left, x1: at.right - r.left, y0: at.top - r.top, y1: at.bottom - r.top }]);
   box?.remove(); box = null;
   if (model.plan) shapes.append(box = frameOnMoon(model, W, H));
   shownView = null; draw();
@@ -34,13 +35,15 @@ function draw() {
   img.style.visibility = f.photo && f.sky !== 0 ? '' : 'hidden'; img.style.opacity = f.sky ?? 1;
   disc.style.visibility = f.photo && model.round ? 'visible' : 'hidden';
   if (model.round && !disc.src) disc.src = 'assets/moon-round.webp';
+  let label;
   if (f.photo) {
     const t = `matrix(${f.photo.map(v => +v.toFixed(5)).join(' ')})`;
     img.style.transform = t.replaceAll(' ', ',');
     disc.style.transform = `${img.style.transform} translate(20px,204px)`; // where moon-round.webp sits on the photo
-    shapes.setAttribute('transform', t); names.setAttribute('transform', t); names.setAttribute('opacity', f.names);
+    shapes.setAttribute('transform', t);
+    label = names.findLast(n => n.from <= f.photo[0] * 1.001).node; label.setAttribute('transform', t); label.setAttribute('opacity', f.names);
   }
-  shot.replaceChildren(...(f.space ? [drawBeside(model, f.space, cam.W, cam.H, cam.top)] : []), ...(f.photo ? [shapes, ...(f.names ? [names] : [])] : []), ...f.scenes.map(s => drawFrame(model, s, cam.W, cam.H, cam.top)));
+  shot.replaceChildren(...(f.space ? [drawBeside(model, f.space, cam.W, cam.H, cam.top)] : []), ...(f.photo ? [shapes, ...(f.names ? [label] : [])] : []), ...f.scenes.map(s => drawFrame(model, s, cam.W, cam.H, cam.top)));
   if (f.view !== shownView) {
     shownView = f.view;
     const c = caption(model, f.view, cam);
