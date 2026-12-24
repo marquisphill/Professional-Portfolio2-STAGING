@@ -1,10 +1,10 @@
 // The page: which objects show in each scene, the two lists, and adding your own objects.
-import { readObject, scaleToPublishedArea, extent, moonShare, moonsAcross, beside } from './engine/object-format.mjs?v=4333a7e1';
-import { longest, MAX_MOON, MAX_ZOOM } from './engine/plan.mjs?v=4333a7e1';
-import { bbox } from './engine/geometry.mjs?v=4333a7e1';
-import { DEBT_ID, DEBT_START, DEBT_MAX, dollars, readDollars, makeDebt } from './engine/debt.mjs?v=4333a7e1';
-import { buildModel, drawShapes, dim, el as svgEl } from './render.js?v=4333a7e1';
-import { setUpPlayer, show as showPicture, pause } from './player.js?v=4333a7e1';
+import { readObject, scaleToPublishedArea, extent, moonShare, moonsAcross, beside } from './engine/object-format.mjs?v=c6102c36';
+import { longest, MAX_MOON, MAX_ZOOM } from './engine/plan.mjs?v=c6102c36';
+import { bbox } from './engine/geometry.mjs?v=c6102c36';
+import { DEBT_ID, DEBT_START, DEBT_MAX, dollars, readDollars, makeDebt } from './engine/debt.mjs?v=c6102c36';
+import { buildModel, drawShapes, dim, el as svgEl } from './render.js?v=c6102c36';
+import { setUpPlayer, show as showPicture, pause } from './player.js?v=c6102c36';
 
 const KEY = 'moon-scale-2', V = new URL(import.meta.url).search; // V: this build's version, so data files are never out of date
 const $ = id => document.getElementById(id);

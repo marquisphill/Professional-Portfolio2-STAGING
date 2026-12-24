@@ -6,6 +6,8 @@ Show these in the app under Sources.
 - **Round Moon** (`assets/moon-round.webp`): the same photo, cut out. The bottom isn't in the photo, so it is filled in with plain grey.
 - **Camera distance:** NASA's published closest approach, 6,545 km (4,067 mi). No published distance was found for this exact photo.
 - **Portugal, Sicily, Iceland, France, Egypt, Mongolia and Kazakhstan:** Natural Earth (public domain), through the world-atlas package.
+- **Japan, Italy, the United Kingdom, the United States, Russia, China, Canada, Brazil and Australia, and the land on Earth:** Natural Earth (public domain).
+- **Vatican City, and its hole in Italy:** border © OpenStreetMap contributors (ODbL), through the @geo-maps package.
 - **Texas, Hawaii and Colorado:** US Census Bureau (public domain), through the us-atlas package.
 - **New York City:** borough boundaries from github.com/dwillis/nyc-maps.
 - **Lake Okeechobee:** GSHHG shoreline (LGPL), extended to the Herbert Hoover Dike. The dike edge is approximate.
@@ -19,4 +21,4 @@ Show these in the app under Sources.
 
 The zoom objects stand side by side so the zoom works. Those are not real locations.
 
-Check the New York City and GSHHG license terms before offering these files as a download.
+Check the New York City, GSHHG and OpenStreetMap license terms before offering these files as a download.

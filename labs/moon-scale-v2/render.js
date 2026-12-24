@@ -1,7 +1,7 @@
 // Draws the picture as SVG: the objects and names on the Moon, and every view of the zoom.
-import { LAYOUT, MAX_MOON, MAX_ZOOM, planZoom, planMoon, planWrap, planBeside, hasSide, longest } from './engine/plan.mjs?v=4333a7e1';
-import { placeOnMoon, wrapRing, LIMB, DISC, MOON_R, bbox } from './engine/geometry.mjs?v=4333a7e1';
-import { extent, moonShare, moonsAcross, beside, LIMITS } from './engine/object-format.mjs?v=4333a7e1';
+import { LAYOUT, MAX_MOON, MAX_ZOOM, planZoom, planMoon, planWrap, planBeside, hasSide, longest } from './engine/plan.mjs?v=c6102c36';
+import { placeOnMoon, wrapRing, LIMB, DISC, MOON_R, bbox } from './engine/geometry.mjs?v=c6102c36';
+import { extent, moonShare, moonsAcross, beside, LIMITS } from './engine/object-format.mjs?v=c6102c36';
 
 const NS = 'http://www.w3.org/2000/svg';
 const OR = '#ffb833', WH = '#ffffff';
@@ -179,54 +179,72 @@ const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] 
 const cross = ([a, b], [c, d]) => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
 
 /* ---------- names on the photo ---------- */
-/** Names, in photo pixels. `f` makes them bigger on small screens. `roof` is the highest a name may go, `side` the space at the left and right. */
-function moonNames(m, f, roof, side, base) {
-  const { plan } = m, out = [], labels = [], leads = [], later = [], boxes = m.placed.map(p => ({ id: p.object.id, ...p.box }));
-  const big = 24 * f, sub = 18 * f, stroke = 1.8 * f;
+/**
+ * Names, in photo pixels. `f` makes them bigger on small screens. `area` is the part of the photo that names can use, and `area.blocked` the boxes in it that other things need.
+ * On small screens a name can also go below its object. When there is no room, it loses its share of the Moon first. A name that would still cover another one is left out.
+ */
+function moonNames(m, f, area, base) {
+  const { roof, floor, left, right, blocked } = area, small = f > 1;
+  const { plan } = m, out = [], labels = [...blocked], leads = [], later = [], boxes = m.placed.map(p => ({ id: p.object.id, ...p.box }));
+  const big = 24 * f, sub = (small ? 21 : 18) * f, stroke = 1.8 * f;
   const write = (s, x, y, size, fill = WH) => { const t = text(s, x, y, r2(size), fill, 'middle'); t.setAttribute('stroke-width', r2(5 * f)); return t; };
   if (m.largeFits) boxes.push({ id: m.large.id, ...m.largeBox });
   const others = m.all.slice(1);
   if (others.length) {
     const s = others.length > 2 ? `${others.length} MORE OBJECTS` : others.map(o => short(o).toUpperCase()).join(' + '), note = others.length > 1 ? 'in a row here' : 'here';
-    const size = fitSize(s, 420 * f, big, 8 * f), w = Math.max(textWidth(s, size), textWidth(note, sub)), x = Math.min(1745, 1920 - side - w / 2), y = 690 - (f - 1) * 40;
-    const start = [TX + 4, placeOnMoon([[plan.targetX, plan.anchorY]], plan.normal).px[0][1] - 3], lead = [[x - 10, y + 34 * f], start];
-    out.push(line(lead, stroke, WH, .9), write(s, x, y, size, OR), write(note, x, y + 26 * f, sub, '#f2f2f2'));
-    labels.push({ x0: x - w / 2, x1: x + w / 2, y0: y - 20 * f, y1: y + 31 * f }); leads.push(lead);
+    const start = [TX + 4, placeOnMoon([[plan.targetX, plan.anchorY]], plan.normal).px[0][1] - 3];
+    if (small) later.push({ s, notes: [note, ''], col: OR, box: { x0: start[0], x1: start[0], y0: start[1], y1: start[1] + 6 } });
+    else {
+      const size = fitSize(s, 420, big, 8), w = Math.max(textWidth(s, size), textWidth(note, sub)), x = Math.min(1745, right - w / 2), y = 690, lead = [[x - 10, y + 34], start];
+      out.push(line(lead, stroke, WH, .9), write(s, x, y, size, OR), write(note, x, y + 26, sub, '#f2f2f2'));
+      labels.push({ x0: x - w / 2, x1: x + w / 2, y0: y - 20, y1: y + 31 }); leads.push(lead);
+    }
   }
+  const named = (o, box) => { const n = box.width < 1.5 && box.height < 1.5 ? 'too small to see' : `${moonShare(o)} of the Moon`; return { o, box, s: (o.name.length > 14 ? short(o) : o.name).toUpperCase(), notes: small ? [n, moonShare(o), ''] : [n], col: readable(o.color) }; };
   for (const p of m.placed) {
     const o = p.object, s = o.name.toUpperCase(), bw = p.box.width, unit = textWidth(s, 1), [cx, cy] = p.mid ?? [(p.box.x0 + p.box.x1) / 2, (p.box.y0 + p.box.y1) / 2];
     const [size, dx, dy] = f === 1 && INSIDE[o.id] || [Math.max(Math.min(46, bw * .98 / unit, p.box.height * .3, 14 + bw * .09), Math.min(big, bw * .9 / unit, p.box.height * .3)), 0, 0];
-    if (size < Math.max(25, big * .85) || bw < 60) { later.push({ o, box: p.box }); continue; }
+    if (size < Math.max(25, big * .85) || bw < 60) { later.push(named(o, p.box)); continue; }
     const w = unit * size, zs = Math.max(15, size * .5, sub * .9), share = [`${moonShare(o)} of the Moon`, moonShare(o)].find(t => textWidth(t, zs) < Math.max(bw * .8, w)); // how much of the Moon it covers
     const at = (x, y) => ({ x, y, x0: x - w / 2, x1: x + w / 2, y0: y - size * .8, y1: y + (share ? zs * 1.6 : 5) });
     let spot = at(cx + dx, cy + (dy || size * .3));
     const busy = plan ? [...labels, { x0: TX - 90, x1: TX + 40, y0: 815, y1: 910 }] : labels; // names, and the start of the zoom
     if (p.seen && busy.some(t => hit(spot, t, 8))) { // slide to the nearest free place on a wrapped country
       let near = Infinity;
-      for (const [x, y] of p.seen) { const q = at(x, y), d = Math.hypot(x - cx, y - cy); if (d < near && q.x0 > side && q.x1 < 1920 - side && !busy.some(t => hit(q, t, 8))) { near = d; spot = q; } }
+      for (const [x, y] of p.seen) { const q = at(x, y), d = Math.hypot(x - cx, y - cy); if (d < near && q.x0 > left && q.x1 < right && !busy.some(t => hit(q, t, 8))) { near = d; spot = q; } }
     }
     out.push(write(s, spot.x, spot.y, size));
     if (share) out.push(write(share, spot.x, spot.y + zs * 1.35, zs));
     labels.push(spot);
   }
-  if (m.largeFits) later.push({ o: m.large, box: m.largeBox });
+  if (m.largeFits) later.push(named(m.large, m.largeBox));
+  const DX = [-15, -45, 15, -80, 45, -120, 90, -170, 140, -230, -330, 230], OVER = 1000; // OVER: the cost of covering another name
   const tries = [later, [...later].reverse()].map(order => {
     const L = [...labels], D = [...leads], made = [];
     let total = 0;
-    for (const { o, box } of order) {
-      const s = (o.name.length > 14 ? short(o) : o.name).toUpperCase(), note = box.width < 1.5 && box.height < 1.5 ? 'too small to see' : `${moonShare(o)} of the Moon`;
-      const w = Math.max(textWidth(s, big), textWidth(note, sub)), tip = [(box.x0 + box.x1) / 2, box.y0 - 5];
+    for (const { o, s, notes, col, box } of order) {
+      const cx = (box.x0 + box.x1) / 2;
       let best = null;
-      search: for (let y = Math.min(box.y0 - 80 * f, base); y > roof + big; y -= 30) for (const dx of [-15, -45, 15, -80, 45, -120, 90, -170, 140, -230, -330, 230]) {
-        const x = Math.max(side + w / 2, Math.min(1920 - side - w / 2, tip[0] + dx * f)), b = { x0: x - w / 2, x1: x + w / 2, y0: y - 20 * f, y1: y + 31 * f }, l = [[x, y + 34 * f], tip];
-        const cost = L.filter(t => hit(b, t, 8)).length * 10 + D.filter(t => segHitsBox(t, b, 6)).length * 6 + L.filter(t => segHitsBox(l, t)).length * 6
-          + D.filter(t => cross(l, t)).length * 4 + boxes.filter(t => t.id !== o.id && hit(b, t)).length * 3 + boxes.filter(t => t.id !== o.id && segHitsBox(l, t, 1)).length * 2;
-        if (!best || cost < best.cost) best = { cost, x, y, b, l };
-        if (!cost) break search;
+      const consider = (note, w, x0, y, below) => {
+        const x = Math.max(left + w / 2, Math.min(right - w / 2, x0)), b = { x0: x - w / 2, x1: x + w / 2, y0: y - 20 * f, y1: y + (note ? 31 : 6) * f };
+        const l = below ? [[x, b.y0 - 3 * f], [cx, box.y1 + 5]] : [[x, b.y1 + 3 * f], [cx, box.y0 - 5]];
+        const cost = L.filter(t => hit(b, t, 8)).length * (small ? OVER : 10) + D.filter(t => segHitsBox(t, b, 6)).length * (small ? 20 : 6) + L.filter(t => segHitsBox(l, t)).length * (small ? 20 : 6)
+          + D.filter(t => cross(l, t)).length * 4 + boxes.filter(t => t.id !== o?.id && hit(b, t)).length * (small ? 8 : 3) + boxes.filter(t => t.id !== o?.id && segHitsBox(l, t, 1)).length * 2
+          + (small ? Math.hypot(l[0][0] - l[1][0], l[0][1] - l[1][1]) / (45 * f) : 0); // on small screens, near is better
+        if (!best || cost < best.cost) best = { cost, x, y, b, l, note };
+        return cost;
+      };
+      for (const note of notes) {
+        const w = Math.max(textWidth(s, big), note ? textWidth(note, sub) : 0);
+        search: for (let y = Math.min(box.y0 - (small ? 50 : 80) * f, base); y > roof + big; y -= small ? 12 * f : 30) for (const dx of DX) if (!consider(note, w, cx + dx * f, y)) break search;
+        if (small) for (let y = box.y1 + 45 * f; y < floor - 31 * f; y += 12 * f) for (const dx of DX) consider(note, w, cx + dx * f, y, true);
+        if (best?.cost < 20) break;
       }
       if (!best) continue;
-      total += best.cost; L.push(best.b); D.push(best.l);
-      made.push(line(best.l, stroke, WH, .9), write(s, best.x, best.y, big, readable(o.color)), write(note, best.x, best.y + 26 * f, sub, '#f2f2f2'));
+      total += best.cost;
+      if (best.cost >= OVER) continue;
+      L.push(best.b); D.push(best.l);
+      made.push(line(best.l, stroke, WH, .9), write(s, best.x, best.y, big, col), ...(best.note ? [write(best.note, best.x, best.y + 26 * f, sub, '#f2f2f2')] : []));
     }
     return { total, made };
   });
@@ -308,10 +326,17 @@ export function moonShapes(m) {
   for (const n of g.querySelectorAll('path')) n.setAttribute('vector-effect', 'non-scaling-stroke');
   return g;
 }
-/** Names on the photo for a camera. On small screens they are drawn bigger, and can go in the empty space above the photo. */
-export function moonLabels(m, cam) {
-  const f = Math.max(1, 12 / (24 * cam.nameScale)), space = cam.p0[1] / cam.s0;
-  return moonNames(m, f, Math.max(-space + cam.top / cam.s0, f > 1.3 ? -1200 : 20), 12 / cam.s0, m.placed.some(p => p.wrapped) ? 1900 : 690);
+/**
+ * Names on the photo for a camera, as a list of { from, node }: use the last one whose `from` is not above the photo's scale. Names are drawn for one scale, so a round Moon
+ * that starts small has several sets. `busy` is a list of boxes on the screen, in pixels, that names must stay clear of.
+ */
+export function moonLabels(m, cam, busy = []) {
+  const base = m.placed.some(p => p.wrapped) ? 1900 : 690;
+  return cam.nameViews.map(({ s, x, y }, i) => {
+    const f = Math.max(1, 12.5 / (24 * s)), X = v => (v - x) / s, Y = v => (v - y) / s;
+    const area = { roof: Math.max(Y(cam.top), f > 1 ? -Infinity : 20), floor: Y(cam.H - 8), left: X(f > 1 ? 10 : 12), right: X(cam.W - (f > 1 ? 10 : 12)), blocked: f > 1 ? busy.map(b => ({ x0: X(b.x0), x1: X(b.x1), y0: Y(b.y0), y1: Y(b.y1) })) : [] };
+    return { from: i ? s * .98 : 0, node: moonNames(m, f, area, base) };
+  });
 }
 const SPACE_STEP = .45; // how much closer each view gets on the way in to the Moon, as a power of e
 /**
@@ -320,7 +345,8 @@ const SPACE_STEP = .45; // how much closer each view gets on the way in to the M
  */
 export function makeCamera(m, W, H, top = 0) {
   const inner = photoCamera(m, W, H, top), { s0, p0 } = inner;
-  if (!m.round) return { ...inner, pre: 0, deep: !!m.plan, nameScale: s0 };
+  const whole = { s: s0, x: p0[0], y: p0[1] };
+  if (!m.round) return { ...inner, pre: 0, deep: !!m.plan, nameViews: [whole] };
   const { x0, x1, height, row } = m.giants, D = 2 * MOON_R * 1000, small = W < 640, fs = clamp(W * .019, 15, 26);
   const l = small ? 14 : 24, r = W - (small ? 14 : 170), t = top + fs + 14, b = Math.max(t + 60, small ? H - .9 * Math.min(330, .46 * H) : H - 40); // clear of the caption and the zoom lever
   const near = Math.min(s0, (r - l) / DISC.width, (b - t) / DISC.height); // the whole round Moon fills the space
@@ -331,10 +357,13 @@ export function makeCamera(m, W, H, top = 0) {
     const s = sA * (s0 / sA) ** (pos / pre), f = (s - sA) / (s0 - sA);
     return { s, k: s * DISC.width / D, x: mix(from[0], to[0], f), y: mix(from[1], to[1], f), op: clamp((pre - pos) / .6) };
   };
-  return { ...inner, pre, deep: !!m.plan, nameScale: small ? near : .8 * near, start: inner.start + pre, end: inner.end + pre, space, at(pos) {
+  const sets = Math.ceil(Math.log(s0 / near) / Math.log(1.35)); // the Moon grows on the way in, so the names are laid out again each time it is a third bigger
+  const nameViews = Array.from({ length: sets }, (_, i) => space(pre * Math.log(near * (s0 / near) ** (i / sets) / sA) / Math.log(s0 / sA))).map(v => ({ s: v.s, x: v.x - DISC.cx * v.s, y: v.y - DISC.cy * v.s }));
+  return { ...inner, pre, deep: !!m.plan, nameViews: [...nameViews, whole], start: inner.start + pre, end: inner.end + pre, space, at(pos) {
     if (pos >= pre) return { ...inner.at(pos - pre), sky: 1 };
-    const v = space(pos);
-    return { photo: [v.s, 0, 0, v.s, v.x - DISC.cx * v.s, v.y - DISC.cy * v.s], sky: clamp(pos - pre + 1), names: row.length ? clamp((v.s / near - .75) / .2) : 1, scenes: [], space: v, view: Math.min(-1, Math.round(pos) - pre - 1) };
+    const v = space(pos), names = row.length ? clamp((v.s / near - .9) / .1) : 1;
+    v.named = names;
+    return { photo: [v.s, 0, 0, v.s, v.x - DISC.cx * v.s, v.y - DISC.cy * v.s], sky: clamp(pos - pre + 1), names, scenes: [], space: v, view: Math.min(-1, Math.round(pos) - pre - 1) };
   } };
 }
 /** The objects beside the Moon with their names, in screen pixels. The Moon itself is an image under this. */
@@ -348,7 +377,7 @@ export function drawBeside(m, v, W, H, top) {
   }
   if (names.length) names.push({ s: 'The Moon', a: v.x - R, b: v.x + R, y: v.y - R, big: 2 * R, moon: true });
   for (const n of names.reverse()) { // smallest first: they sit lowest, and a bigger one's name moves up when they would touch
-    const z = fitSize(n.s, W * .5, fs, 9), w = textWidth(n.s, z), x = clamp((n.a + n.b) / 2, w / 2 + 12, W - w / 2 - 12), tiny = n.big < 10, o = n.moon ? 1 : clamp((n.big - .035 * W) / (.03 * W));
+    const z = fitSize(n.s, W * .5, fs, 9), w = textWidth(n.s, z), x = clamp((n.a + n.b) / 2, w / 2 + 12, W - w / 2 - 12), tiny = n.big < 10, o = (n.moon ? 1 : clamp((n.big - .035 * W) / (.03 * W))) * clamp(1 - 2 * (v.named ?? 0)); // the names on the Moon take over
     if (!o || (n.b - n.a < w * .35 && n.a === 0)) continue; // too small to name yet, or nearly off the left side
     let y = n.y - (tiny ? 18 : 12);
     for (const q of names) if (q.big < .3 * H && x + w / 2 > q.a && x - w / 2 < q.b) y = Math.min(y, q.y - 8); // clear of small neighbours
