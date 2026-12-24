@@ -1,7 +1,7 @@
 // Draws the picture as SVG: the objects and names on the Moon, and every view of the zoom.
-import { LAYOUT, MAX_MOON, MAX_ZOOM, planZoom, planMoon, planWrap, planBeside, hasSide, longest } from './engine/plan.mjs?v=511651be';
-import { placeOnMoon, wrapRing, LIMB, DISC, MOON_R, bbox } from './engine/geometry.mjs?v=511651be';
-import { extent, moonShare, moonsAcross, beside, LIMITS } from './engine/object-format.mjs?v=511651be';
+import { LAYOUT, MAX_MOON, MAX_ZOOM, planZoom, planMoon, planWrap, planBeside, hasSide, longest } from './engine/plan.mjs?v=762413bb';
+import { placeOnMoon, wrapRing, LIMB, DISC, MOON_R, bbox } from './engine/geometry.mjs?v=762413bb';
+import { extent, moonShare, moonsAcross, beside, LIMITS } from './engine/object-format.mjs?v=762413bb';
 
 const NS = 'http://www.w3.org/2000/svg';
 const OR = '#ffb833', WH = '#ffffff';
@@ -200,9 +200,10 @@ function moonNames(m, f, roof, side, base) {
     const w = unit * size, zs = Math.max(15, size * .5, sub * .9), share = [`${moonShare(o)} of the Moon`, moonShare(o)].find(t => textWidth(t, zs) < Math.max(bw * .8, w)); // how much of the Moon it covers
     const at = (x, y) => ({ x, y, x0: x - w / 2, x1: x + w / 2, y0: y - size * .8, y1: y + (share ? zs * 1.6 : 5) });
     let spot = at(cx + dx, cy + (dy || size * .3));
-    if (p.seen && labels.some(t => hit(spot, t, 8))) { // slide to the nearest free place on a wrapped country
+    const busy = plan ? [...labels, { x0: TX - 90, x1: TX + 40, y0: 815, y1: 910 }] : labels; // names, and the start of the zoom
+    if (p.seen && busy.some(t => hit(spot, t, 8))) { // slide to the nearest free place on a wrapped country
       let near = Infinity;
-      for (const [x, y] of p.seen) { const q = at(x, y), d = Math.hypot(x - cx, y - cy); if (d < near && q.x0 > side && q.x1 < 1920 - side && !labels.some(t => hit(q, t, 8))) { near = d; spot = q; } }
+      for (const [x, y] of p.seen) { const q = at(x, y), d = Math.hypot(x - cx, y - cy); if (d < near && q.x0 > side && q.x1 < 1920 - side && !busy.some(t => hit(q, t, 8))) { near = d; spot = q; } }
     }
     out.push(write(s, spot.x, spot.y, size));
     if (share) out.push(write(share, spot.x, spot.y + zs * 1.35, zs));
