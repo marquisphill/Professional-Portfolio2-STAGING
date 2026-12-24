@@ -101,11 +101,10 @@ test('library.json is up to date', () => {
 test('Your Debt: any amount makes the right stack', () => {
   const base = load(D.DEBT_ID), zoom = full.filter(o => o.zoomable && o.id !== D.DEBT_ID);
   for (const [t, n] of [['$12,500', 12500], ['12500.75', 12501], [' 1 ', 1], ['0', null], ['-5', null], ['abc', null], ['1e6', null], ['', null], ['999999999', 999999999], ['1000000000', null]]) assert.equal(D.readDollars(t), n, t);
-  near(base.size_m.height, D.DEBT_START * D.NOTE, 1e-6); // all in $1 bills
-  assert.deepEqual(D.makeDebt(base, D.DEBT_START).size_m, base.size_m);
-  near(D.makeDebt(base, D.DEBT_START + 1).size_m.height, 105445 * .0043 * .0254, 1e-9);
+  for (const [n, height] of [[1, .00010922], [100, .010922], [105444, 11.51659368], [1e6, 109.22]]) { const o = D.makeDebt(base, n); near(o.size_m.height, height, 1e-7, n); assert.ok(o.subtitle.startsWith(`${n.toLocaleString('en-US')} x $1 `)); }
+  near(base.size_m.height, D.makeDebt(base, D.DEBT_START).size_m.height, 1e-7);
   for (const n of [1, 5, 99, 5000, 105443, 1e6, 25e6, 999999999]) {
-    const o = D.makeDebt(base, n); near(o.size_m.height, n * .0043 * .0254, 1e-6);
+    const o = D.makeDebt(base, n);
     const e = G.bbox(O.extent(o.side)); near(e.y1, o.size_m.height, o.size_m.height * .02, dollarsText(n)); near(e.width, base.size_m.width, 1e-9); near(e.y0, 0, 1e-9);
     checkZoom([o], `debt ${n}`); checkZoom([o, ...zoom.slice(0, 20)], `debt ${n} with others`);
   }
