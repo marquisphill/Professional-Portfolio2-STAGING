@@ -3,22 +3,6 @@
   "notice": "Prototypes use sample data. Any numbers, metrics, or scores in them are made up for prototyping and are not Phill's real results.",
   "prototypes": [
     {
-      "slug": "moon-scale-v2",
-      "title": "Moon scale 2",
-      "summary": "Sample data, not real results. A simpler, full-screen Moon scale: zoom from the whole Moon down to a coin, browse a Library of objects with the math behind each one, and build your own scene with objects made by any AI.",
-      "date": "2026-12-24",
-      "url": "labs/moon-scale-v2/",
-      "sample_data": true
-    },
-    {
-      "slug": "moon-scale",
-      "title": "Moon scale",
-      "summary": "Sample data, not real results. See real things from Kazakhstan and Texas down to a cat and a coin on a photo of the Moon at one true scale, with a 41-step zoom. Swap or hide objects, or add your own with any AI.",
-      "date": "2026-12-24",
-      "url": "labs/moon-scale/",
-      "sample_data": true
-    },
-    {
       "slug": "pano-recycle-bin",
       "title": "pano recycle bin behavior",
       "summary": "Sample data, not real results. Drag Paño, Phill's cat, onto the desktop Recycle Bin: his eyelids drop, the bin spits him out, he sits down, licks his paw and says \"How dare you try to recycle me, human.\" Works with mouse, touch, or a one-tap \"Try to recycle Paño\" button.",
