@@ -25,6 +25,7 @@
 <div class="notice" id="notice" hidden></div>
 
 <main>
+  <div id="full-row" hidden><button class="wbtn default" id="full-open">&#9654;&#xFE0E; Play the zoom full screen</button></div>
   <div id="stage" aria-label="Objects on the Moon, then 41 views that zoom in step by step"><p class="loading" id="loading">Loading the Moon&hellip;</p></div>
   <noscript><p class="loading">This page needs JavaScript to draw the scene.</p></noscript>
   <section class="why">
@@ -82,9 +83,16 @@
   <div class="titlebar"><h2 class="ttl" id="viewer-title" tabindex="-1"></h2><button class="close" id="viewer-close" aria-label="Close"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1l-8 8" stroke="#fff" stroke-width="1.8"/></svg></button></div>
   <div class="vbody"><div class="vscroll" id="viewer-pic" tabindex="0" role="group" aria-label="Enlarged view. Scroll sideways to see all of it."></div><div id="viewer-text" aria-live="polite"></div></div>
   <div class="vplay" id="play-bar"><button class="wbtn" id="play">&#9654;&#xFE0E; Play</button>
-    <fieldset><legend>Panels a second</legend><label><input type="radio" name="speed" value="1"><span>1</span></label><label><input type="radio" name="speed" value="2" checked><span>2</span></label><label><input type="radio" name="speed" value="5"><span>5</span></label><label><input type="radio" name="speed" value="10"><span>10</span></label></fieldset></div>
+    <fieldset><legend>Panels a second</legend><label><input type="radio" name="speed" value="1"><span>1</span></label><label><input type="radio" name="speed" value="2" checked><span>2</span></label><label><input type="radio" name="speed" value="5"><span>5</span></label><label><input type="radio" name="speed" value="10"><span>10</span></label></fieldset><button class="wbtn" id="full">Full screen</button></div>
   <div class="vnav"><button class="wbtn" id="prev">&larr; Previous</button><span id="viewer-count"></span><button class="wbtn default" id="next">Next &rarr;</button></div>
 </dialog>
+<div id="player" role="dialog" aria-modal="true" aria-label="Full-screen zoom" hidden>
+  <div id="frame"><img id="frame-moon" src="assets/moon.jpg" alt=""><div id="frame-svg"></div>
+    <div id="caption"><p id="cap-count"></p><p id="cap-width"></p><p id="cap-see"></p><p id="cap-compare"></p><p id="cap-zoom"></p></div></div>
+  <div class="vplay" id="player-bar"><button class="wbtn" id="p-reverse" aria-pressed="false">&#9664;&#xFE0E; Reverse</button><button class="wbtn" id="p-play">&#9654;&#xFE0E; Play</button>
+    <fieldset><legend>Panels a second</legend><label><input type="radio" name="player-speed" value="1"><span>1</span></label><label><input type="radio" name="player-speed" value="2" checked><span>2</span></label><label><input type="radio" name="player-speed" value="5"><span>5</span></label><label><input type="radio" name="player-speed" value="10"><span>10</span></label></fieldset>
+    <button class="wbtn" id="p-exit">Exit<span class="wide">full screen</span></button></div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

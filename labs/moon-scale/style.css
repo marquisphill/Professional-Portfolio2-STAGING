@@ -100,6 +100,31 @@ dialog[open]{display:flex;flex-direction:column}
 .vplay label span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--pane-line);border-radius:3px;font-size:15px}
 .vplay input:checked+span{background:#fff;color:#0b1210;border-color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .vplay input:focus-visible+span{outline:3px solid #ffd84d;outline-offset:2px}
+#full-row{display:flex;justify-content:center;padding:10px 14px;background:#080a0f}
+#full-row[hidden]{display:none}
+html.playing{overflow:hidden}
+#player{position:fixed;inset:0;z-index:60;width:100%;height:100%;display:flex;flex-direction:column;background:#000;color:#fff}
+#player[hidden]{display:none}
+#frame{position:relative;flex:1;min-height:0;overflow:hidden;background:#000}
+#frame-moon{position:absolute;left:0;top:0;width:1920px;height:1280px;max-width:none;transform-origin:0 0;will-change:transform}
+#frame-svg,#frame-svg svg{position:absolute;inset:0;width:100%;height:100%}
+#caption{position:absolute;left:10px;top:10px;max-width:min(64%,420px);padding:8px 12px;border-radius:4px;background:rgba(5,8,12,.78);font-size:14px;line-height:1.35;pointer-events:none}
+#caption p{margin:0}
+#cap-count{color:#ffb833;font-weight:700}
+#cap-width{font-size:20px;font-weight:700}
+#player-bar{padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#0b1210;gap:8px}
+#player-bar fieldset{max-width:380px}
+#player-bar .wbtn{min-width:112px;font-weight:600}
+#p-exit{margin-left:auto}
+#p-reverse[aria-pressed=true]{background:#fff;color:#0b1210;border-color:#fff;text-decoration:underline;text-underline-offset:3px}
+#p-reverse[aria-disabled=true]{opacity:.5}
+#full{margin-left:auto}
+@media (max-width:639px){
+  #player-bar{flex-wrap:wrap}#player-bar .wbtn{flex:1;min-width:0;padding:6px 8px}#player-bar fieldset{order:1;flex:1 0 100%;max-width:none}#player-bar .wide{display:none}#player-bar label,#play-bar label{max-width:none}
+  #play-bar{flex-wrap:wrap}#play-bar .wbtn{flex:1}#play-bar fieldset{order:1;flex:1 0 100%}
+}
+@media (max-width:760px) and (min-width:640px){#player-bar .wide{display:none}#player-bar .wbtn{min-width:92px}}
+@media (max-height:460px){#caption{font-size:12px;padding:5px 9px}#cap-width{font-size:16px}#player-bar{padding-top:4px;padding-bottom:4px}}
 dialog::backdrop{background:rgba(0,0,0,.75)}
 .vbody{flex:1;min-height:0;overflow:auto;background:var(--pane);margin:0 7px}
 .vscroll{overflow-x:auto;overscroll-behavior-x:contain;background:#080a0f}

@@ -270,7 +270,7 @@ export function drawPhoto(m, moonSrc) {
     return { total, out };
   });
   put(...(tries[1].total < tries[0].total ? tries[1] : tries[0]).out);
-  put(text('Biggest to smallest, left to right. All at one true scale.', 50, 60, 28));
+  if (moonSrc) put(text('Biggest to smallest, left to right. All at one true scale.', 50, 60, 28));
   if (m.panels) put(text('FOLLOW THE LINE', 24, 1262, 30, OR), text('Each box opens into', 24, 1296, 20), text('the view below it', 24, 1322, 20));
   return svg;
 }
@@ -302,26 +302,27 @@ function scaleBar(x, y, k) { // k = units per metre
   return { node: el('g', { fill: 'none' }, el('path', { d, stroke: '#000', 'stroke-width': 6 }), el('path', { d, stroke: WH, 'stroke-width': 2.6 }), text(s, x, y - 11, 17)), box: { x0: x, x1: x + l, y0: y - 28, y1: y } };
 }
 
-/** Everything inside a view's window except labels. Works for the 40 panels and the finale. */
+/** Everything inside a view's window except labels. Works for the 40 panels, the finale and the
+    full-screen player, which passes its own x for the orange line. */
 function drawScene(m, v, win) {
-  const { plan } = m, k = v.pxPerM, sideView = v.kind === 'side', ground = v.originY ?? v.y + v.top * k, g = [];
+  const { plan } = m, k = v.pxPerM, sideView = v.kind === 'side', tx = v.x ?? TX, ground = v.originY ?? v.y + v.top * k, g = [];
   const M = m.medium.size_m, S = m.small.size_m;
   if (sideView) {
     g.push(rect(win[0], win[1], win[2] - win[0], win[3] - win[1], { fill: '#030305' }), rect(win[0], ground, win[2] - win[0], win[3] - ground, { fill: '#5c5c5e' }));
-    if (m.zoomed(m.medium)) g.push(drawShapes(m.medium.side, { ox: TX - (plan.gapMS + M.width / 2) * k, oy: ground, k, win }));
-    if (m.zoomed(m.small)) g.push(drawShapes(m.small.side, { ox: TX + S.width / 2 * k, oy: ground, k, win }));
+    if (m.zoomed(m.medium)) g.push(drawShapes(m.medium.side, { ox: tx - (plan.gapMS + M.width / 2) * k, oy: ground, k, win }));
+    if (m.zoomed(m.small)) g.push(drawShapes(m.small.side, { ox: tx + S.width / 2 * k, oy: ground, k, win }));
   } else {
     g.push(rect(win[0], win[1], win[2] - win[0], win[3] - win[1], { fill: '#333336' }));
     const L = m.large, area = L.kind === 'area';
-    if (m.zoomed(L)) g.push(drawShapes(L.top, { ox: TX - plan.targetX * 1000 * k, oy: ground + plan.anchorY * 1000 * k, k, win, recolor: area ? f => f === L.color ? '#adbfdb' : f : null }));
-    if (m.zoomed(m.medium)) g.push(drawShapes(m.medium.top, { ox: TX + (plan.mediumX - plan.targetX) * 1000 * k, oy: ground, k, win }));
-    if (m.zoomed(m.small)) g.push(drawShapes(m.small.top, { ox: TX + S.width / 2 * k, oy: ground, k, win }));
+    if (m.zoomed(L)) g.push(drawShapes(L.top, { ox: tx - plan.targetX * 1000 * k, oy: ground + plan.anchorY * 1000 * k, k, win, recolor: area ? f => f === L.color ? '#adbfdb' : f : null }));
+    if (m.zoomed(m.medium)) g.push(drawShapes(m.medium.top, { ox: tx + (plan.mediumX - plan.targetX) * 1000 * k, oy: ground, k, win }));
+    if (m.zoomed(m.small)) g.push(drawShapes(m.small.top, { ox: tx + S.width / 2 * k, oy: ground, k, win }));
   }
   return { nodes: g, ground };
 }
 /** The part of the large object that shows in a top view, as a box, or null. */
 function largeInView(m, v, win) {
-  const k = v.pxPerM, ox = TX - m.plan.targetX * 1000 * k, oy = v.y + v.top * k + m.plan.anchorY * 1000 * k;
+  const k = v.pxPerM, ox = (v.x ?? TX) - m.plan.targetX * 1000 * k, oy = (v.originY ?? v.y + v.top * k) + m.plan.anchorY * 1000 * k;
   let b = null;
   for (const s of m.large.top) {
     const e = extent([s]), eb = bbox(e), r = s.type === 'polygon' ? s.points : [[eb.x0, eb.y0], [eb.x1, eb.y0], [eb.x1, eb.y1], [eb.x0, eb.y1]];
@@ -543,3 +544,91 @@ export function enlarged(m, i) {
   return el('svg', { viewBox: `${b.x - 1} ${b.y - 1} ${b.width + 2} ${b.height + 2}`, 'aria-hidden': 'true' }, f ? drawFinale(m) : drawPanel(m, i, { bare: true }));
 }
 export const lineAt = i => i === 40 ? (TX - F.x) / F.width : P.lineFrac;
+
+/* ---------- the full-screen player: one steady camera from the whole photo to view 41 ---------- */
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, u) => a + (b - a) * u;
+/** The Moon with its objects and names, in photo pixels. The photo itself is a separate image, so it stays smooth. */
+export function moonLayers(m) {
+  const { plan } = m, shapes = el('g', { 'pointer-events': 'none' });
+  for (const p of m.visible) { const big = m.placed.indexOf(p) < 2; shapes.append(moonShape(p.object, p.normal, [0, 0], big ? 2 : 1.2, big ? .45 : .7).node); }
+  if (m.shown(m.large) && m.largeFits) shapes.append(moonShape(m.large, plan.normal, [0, 0], 1, .7).node);
+  for (const n of shapes.querySelectorAll('path')) n.setAttribute('vector-effect', 'non-scaling-stroke');
+  // Everything drawPhoto adds as writing or a pointer line: names, notes and leads.
+  const names = el('g', {}, drawPhoto({ ...m, panels: false }, '').filter(n => n.tagName === 'text' || (n.tagName === 'path' && n.getAttribute('fill') === 'none')));
+  return { shapes, names };
+}
+/**
+ * The camera for a screen W x H. Position 0 is the whole photo, `start` is view 1 and `start + 40` is view 41.
+ * The frame never changes size: every view is exactly as wide as the screen.
+ */
+export function makeCamera(m, W, H) {
+  const { plan } = m, views = [...plan.views, plan.finale], kOf = v => W / v.widthM;
+  const s0 = Math.min(W / 1920, H / 1280), p0 = [(W - 1920 * s0) / 2, H - 1280 * s0]; // photo sits on the bottom edge
+  const at = placeOnMoon([[plan.targetX, plan.anchorY], [plan.targetX + 1, plan.anchorY], [plan.targetX, plan.anchorY + 1]], plan.normal).px;
+  const T = at[0], e = [at[1][0] - T[0], at[1][1] - T[1]], n = [at[2][0] - T[0], at[2][1] - T[1]];
+  // Near its edge the Moon is seen at a slant. N straightens the photo at the target, so it ends as the flat view 1.
+  const det = e[0] * n[1] - n[0] * e[1], km = plan.photoPxPerKm, N = [n[1] / det * km, e[1] / det * km, -n[0] / det * km, -e[0] / det * km];
+  const s1 = kOf(views[0]) * 1000 / km, ratio = Math.log(views[1].zoom / views[0].zoom) || .4;
+  const start = clamp(Math.round(Math.log(s1 / s0) / ratio), 4, 12);
+  const line = i => i === 40 ? (TX - F.x) / F.width : P.lineFrac;
+  const floor = Math.min(.82 * H, .5 * H + .15 * W);
+  const flat = (i, u) => { // between view i and i + 1 (0-based)
+    const a = views[i], b = views[Math.min(40, i + 1)], k = kOf(a) * (kOf(b) / kOf(a)) ** u;
+    const one = (kind, op) => ({ kind, op, v: { kind, pxPerM: k, x: mix(line(i), line(Math.min(40, i + 1)), u) * W, originY: kind === 'side' ? floor : H / 2 } });
+    return a.kind === b.kind ? [one(a.kind, 1)] : [one(a.kind, 1), one(b.kind, u)];
+  };
+  return { W, H, start, end: start + 40, at(pos) {
+    if (pos >= start) { const i = Math.min(40, Math.floor(pos - start + 1e-9)); return { scenes: flat(i, clamp(pos - start - i)), view: clamp(Math.round(pos - start), 0, 40) }; }
+    const u = pos / start, s = s0 * (s1 / s0) ** u, f = (s - s0) / (s1 - s0), w = u * u * (3 - 2 * u);
+    const M = [mix(1, N[0], w), mix(0, N[1], w), mix(0, N[2], w), mix(1, N[3], w)].map(v => v * s);
+    const px = mix(p0[0] + T[0] * s0, line(0) * W, f), py = mix(p0[1] + T[1] * s0, H / 2, f);
+    const fade = clamp((pos - (start - 1.6)) / 1.5);
+    return { photo: [...M, px - M[0] * T[0] - M[2] * T[1], py - M[1] * T[0] - M[3] * T[1]], names: clamp(1 - u / .22), // View 1 fades in on the same spot and at the same size as the photo under it.
+      scenes: fade ? [{ kind: 'top', op: fade, v: { kind: 'top', pxPerM: s * km / 1000, x: px, originY: py } }] : [], view: -1 };
+  } };
+}
+/** View 1's frame, drawn on the photo at the start so people can see where the zoom is headed. */
+export function frameOnMoon(m, W, H) {
+  const { plan } = m, w = plan.views[0].widthM / 1000, h = Math.min(w * H / W, 1200), x = plan.targetX - P.lineFrac * w, t = plan.anchorY + h / 2, y = t - h, r = [];
+  for (const [a, b] of [[[x, t], [x + w, t]], [[x + w, t], [x + w, y]], [[x + w, y], [x, y]], [[x, y], [x, t]]]) for (let i = 0; i < 8; i++) r.push([mix(a[0], b[0], i / 8), mix(a[1], b[1], i / 8)]);
+  return el('path', { d: pathOf(placeOnMoon(r, plan.normal).px), fill: 'none', stroke: OR, 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke' });
+}
+/** One flat scene with its names, in screen pixels. Names keep one size and glide with their objects. */
+export function drawFrame(m, { v, kind, op }, W, H) {
+  const win = [0, 0, W, H], k = v.pxPerM, tx = v.x, { nodes, ground } = drawScene(m, v, win), g = el('g', { opacity: op < 1 ? r2(op) : null }, nodes);
+  const M = m.medium.size_m, S = m.small.size_m, isTop = kind === 'top', fs = clamp(W * .019, 15, 26), mR = tx - m.plan.gapMS * k, mL = mR - M.width * k, sw = S.width * k;
+  const mh = (isTop ? M.depth : M.height) * k, sh = (isTop ? S.depth : S.height) * k, mTop = isTop ? ground - mh / 2 : ground - mh, sTop = isTop ? ground - sh / 2 : ground - sh;
+  const say = (s, x, y, o = 1, max = W - 24) => { const z = fitSize(s, max, fs, 9), w = textWidth(s, z), t = text(s, clamp(x, w / 2 + 12, Math.max(w / 2 + 12, W - w / 2 - 12)), y, r2(z), WH, 'middle'); if (o < 1) t.setAttribute('opacity', r2(o)); g.append(t); };
+  g.append(line([[tx, 0], [tx, Math.max(0, m.zoomed(m.small) ? sTop : ground)]], 1.6, OR, .55));
+  const lb = isTop && m.zoomed(m.large) && largeInView(m, v, win);
+  if (lb) {
+    const s = short(m.large), w = textWidth(s, fs), vis = lb.x1 - lb.x0, inside = clamp((Math.min(lb.y1 - lb.y0, vis / 2) - 2 * fs) / (4 * fs));
+    // Small: above the object and clear of the medium object's name. Big: inside it, below the caption.
+    const y = mix(Math.min(lb.y0 - 12, ground - Math.max(mh / 2, 11) - 23 - fs * 1.3), Math.max(mix(lb.y0, lb.y1, .3), (H < 460 ? 104 : 140) + fs), inside), gone = lb.x0 <= 1 ? clamp((vis - w * .9) / (w * .5)) : 1;
+    if (gone) say(s, (lb.x0 + lb.x1) / 2, Math.max(y, fs + 8), gone);
+  }
+  let smallLeft = W;
+  if (m.zoomed(m.small)) {
+    const big = Math.max(sw, sh), o = clamp((big - .5) / 1.5), s = short(m.small), z = fitSize(s, W - 24, fs, 9), w = textWidth(s, z), x = clamp(tx + sw / 2, w / 2 + 12, W - w / 2 - 12);
+    const r = big < 14 ? 9 : 0, mid = (sTop + (isTop ? ground + sh / 2 : ground)) / 2;
+    if (o && r) { const c = ring(tx + sw / 2, mid, r, OR); c.setAttribute('opacity', r2(o)); g.append(c); }
+    // From above its name goes underneath; from the ground it goes on top.
+    if (o) say(s, x, isTop ? Math.min(H - 12, ground + Math.max(sh / 2, r) + fs + 10) : Math.max(fs + 8, sTop - r - 12), o);
+    if (o && !isTop) smallLeft = x - w / 2;
+  }
+  if (m.zoomed(m.medium) && mR > 0) {
+    const big = Math.max(mR - mL, mh), r = big < 14 ? 11 : 0, x0 = Math.max(0, mL), s = kind === 'side' && mL < 0 && m.medium.id === 'metlife-stadium' ? 'stadium wall' : short(m.medium);
+    if (r) g.append(ring((mL + mR) / 2, isTop ? ground : ground - mh / 2, r, WH, 2.5));
+    const room = isTop ? W : Math.max(mR, smallLeft - 12) - 12, w = textWidth(s, fitSize(s, room, fs, 9)), y = Math.min(mTop, ground - r) - r - 12;
+    const crowded = mR < w * .8 && mL < 0; // sliding off the left edge
+    if (!crowded) say(s, Math.min((x0 + mR) / 2, isTop ? W : smallLeft - 12 - w / 2), y > fs + 8 ? y : Math.max(fs + 8, mix(0, ground, .45)), 1, room);
+  }
+  g.append(scaleBar(16, H - 14, k).node);
+  return g;
+}
+/** Caption for the player: -1 is the whole Moon, 0 to 40 are the views. */
+export function frameCaption(m, i) {
+  if (i < 0) return { count: 'The Moon', width: 'All at one true scale', see: `Zooming in beside ${inWords(m.large)}`, compare: '', zoom: '' };
+  const c = caption(m, i), S = m.small.size_m;
+  return { ...c, count: `Panel ${c.number} of 41`, compare: i === 40 && m.zoomed(m.small) ? m.plan.mode === 'turn' ? `${dim(S.width)} wide, ${dim(S.height)} tall` : `${dim(S.width)} x ${dim(S.depth)}` : c.compare };
+}

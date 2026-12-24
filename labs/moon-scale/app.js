@@ -5,6 +5,7 @@ import { bbox } from './engine/geometry.mjs';
 import { buildModel, blocks, blockSvg, caption, mathRows, mathFacts, enlarged, lineAt, wholeSvg, pageHeight, blockTop, blockShown, drawShapes, dim, el as svgEl } from './render.js';
 
 const BUNDLED = ['texas', 'portugal', 'sicily', 'hawaii-big-island', 'lake-okeechobee', 'new-york-city', 'metlife-stadium', 'apollo-flag', 'iceland', 'lake-superior', 'golden-gate-bridge', 'blue-whale'];
+import { openPlayer, setUpPlayer } from './player.js';
 const MOON = 'assets/moon.jpg', FONT_FILE = 'assets/moon-sans-bold.woff2', KEY = 'moon-scale-v1', MAX_MOON = 5;
 const $ = id => document.getElementById(id);
 const library = new Map(), mine = new Set(); // every object by id; ids the visitor added
@@ -111,6 +112,7 @@ function describe(b) {
 function redraw() {
   if (!stageBlocks.length) buildStage();
   const H = pageHeight(model);
+  $('full-row').hidden = !model.panels;
   $('stage').style.aspectRatio = `1920 / ${H}`;
   for (const b of stageBlocks) { b.node.hidden = !blockShown(model, b); b.node.style.top = blockTop(model, b) / H * 100 + '%'; b.node.style.height = b.h / H * 100 + '%'; }
   for (const b of stageBlocks) { b.node.setAttribute('aria-label', describe(b)); if (close.has(b)) draw(b); }
@@ -191,8 +193,13 @@ function setUpViewer() {
   $('viewer-close').onclick = () => dlg.close();
   $('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
   $('play').onclick = () => playing ? stop() : play();
-  try { const r = document.querySelector(`[name=speed][value="${+localStorage.getItem(SPEED_KEY)}"]`); if (r) r.checked = true; } catch { /* storage is blocked */ }
-  for (const r of document.querySelectorAll('[name=speed]')) r.onchange = () => {
+  const both = v => document.querySelectorAll(`[name$=speed][value="${+v}"]`).forEach(r => { r.checked = true; }); // the player has its own copy
+  try { both(localStorage.getItem(SPEED_KEY)); } catch { /* storage is blocked */ }
+  setUpPlayer(speed);
+  $('full-open').onclick = () => openPlayer(model, $('full-open'));
+  $('full').onclick = () => { const b = stageBlocks.find(x => x.index === current)?.node; dlg.close(); openPlayer(model, b); };
+  for (const r of document.querySelectorAll('[name$=speed]')) r.onchange = () => {
+    both(r.value);
     try { localStorage.setItem(SPEED_KEY, r.value); } catch { /* storage is blocked */ }
     if (playing) { due = performance.now(); queue(); }
   };

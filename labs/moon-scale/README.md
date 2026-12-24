@@ -7,7 +7,8 @@ Real things drawn on a photo of the Moon at one true scale, with a 41-step zoom.
 | Path | What it is |
 |---|---|
 | `index.html`, `style.css`, `app.js` | The page, the Objects panel, saving and downloads |
-| `render.js` | Draws a scene as SVG |
+| `render.js` | Draws a scene as SVG, and works out the camera for the full-screen zoom |
+| `player.js` | The full-screen zoom: play, pause, reverse, speed |
 | `engine/` | Scale math, the zoom plan and file checks |
 | `objects/` | Bundled objects and the default scene. To bundle another, add its file here and its id to `BUNDLED` in `app.js`. |
 | `prompt/object-prompt.txt` | What visitors give their own AI |
