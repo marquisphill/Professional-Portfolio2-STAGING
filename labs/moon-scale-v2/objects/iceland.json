@@ -4,6 +4,7 @@
  "id": "iceland",
  "name": "Iceland",
  "subtitle": "country",
+ "category": "countries",
  "color": "#9fe0c8",
  "kind": "area",
  "size_m": {
@@ -831,5 +832,31 @@
    "url": "https://en.wikipedia.org/wiki/Geography_of_Iceland"
   }
  ],
- "accuracy_note": "Simplified coastline. Small fjords are smoothed; islands under 10 km2 are left out."
+ "description": {
+  "summary": "Iceland with its main coastline.",
+  "math": [
+   {
+    "title": "Outline",
+    "text": "Traced from the Natural Earth 1:10m map."
+   },
+   {
+    "title": "Official area",
+    "text": "Published area: 103,000 square km (39,768 square miles)."
+   },
+   {
+    "title": "Check",
+    "text": "The outline drawn here covers 100,200 square km. That is 2.7% under the official area."
+   },
+   {
+    "title": "Size on the Moon",
+    "text": "511 km from west to east and 352 km from south to north. Flat maps stretch places, so this one is drawn to keep the area true."
+   }
+  ],
+  "guesses": [
+   {
+    "title": "Coast",
+    "text": "Small fjords are smoothed, and islands under 10 square km are left out."
+   }
+  ]
+ }
 }

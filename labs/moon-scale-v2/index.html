@@ -10,8 +10,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1f14'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%23c9d1cc'/%3E%3Ccircle cx='13' cy='13' r='2.4' fill='%238fa898'/%3E%3Ccircle cx='19' cy='19' r='3' fill='%238fa898'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/moon-sans-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/moon.jpg" as="image">
-<link rel="stylesheet" href="style.css?v=c516cf55">
-<script type="module" src="app.js?v=c516cf55"></script>
+<link rel="stylesheet" href="style.css?v=4333a7e1">
+<script type="module" src="app.js?v=4333a7e1"></script>
 </head>
 <body>
 <h1 class="sr">Moon scale</h1>
@@ -32,7 +32,7 @@
 <aside class="window" id="objects" role="dialog" aria-labelledby="objects-title" hidden>
   <div class="titlebar"><h2 class="ttl" id="objects-title" tabindex="-1">Objects</h2><button class="close" aria-label="Close"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1l-8 8" stroke="#fff" stroke-width="1.8"/></svg></button></div>
   <div class="win-inner">
-    <p class="banner"><b>Sample data.</b> This is a prototype. Any numbers, metrics, or scores on this page are made up for prototyping and are not Phill's real results. Object sizes come from the sources listed below.</p>
+    <p class="banner"><b>Sample data.</b> This is a prototype. Any numbers, metrics, or scores on this page are made up for prototyping and are not Phill's real results. Object sizes come from real sources, listed with each object.</p>
     <section>
       <fieldset class="pick"><legend>Scene on screen</legend><label><input type="radio" name="scene" value="default" checked><span>Default scene</span></label><label><input type="radio" name="scene" value="mine"><span id="mine-label">My scene</span></label></fieldset>
       <p id="counts"></p><p class="msg" id="misfit" hidden></p>
@@ -44,8 +44,7 @@
       <div id="list" role="tabpanel" aria-labelledby="tab-full"></div>
     </section>
     <section>
-      <details><summary>Sources and credits</summary><div id="sources"></div>
-      <h4>Credits</h4>
+      <details><summary>Credits</summary>
       <ul class="credits">
         <li><b>Photo:</b> NASA, Artemis II crew, April 2026. The exact image ID was not confirmed. NASA does not endorse this app.</li>
         <li><b>Round Moon:</b> the same photo, cut out. It doesn't show the bottom of the Moon, so that part is filled in with plain grey.</li>
@@ -56,7 +55,7 @@
         <li><b>Lake Okeechobee and Lake Superior:</b> GSHHG shoreline by Paul Wessel and Walter Smith (LGPL). Okeechobee is extended to the Herbert Hoover Dike; the dike edge is approximate.</li>
         <li><b>Stadium:</b> MetLife Stadium, 277 x 225 m (Institution of Civil Engineers), 177 ft roof height (SkyscraperPage). Simplified drawing.</li>
         <li><b>Flag:</b> Apollo 11, 3 x 5 ft (Smithsonian) on an 8 ft staff (1969 press report).</li>
-        <li><b>Everything else:</b> drawn for this app from published sizes. Each object's sources are listed above.</li>
+        <li><b>Everything else:</b> drawn for this app from published sizes. Each object's sources are in its math.</li>
         <li><b>Moon share:</b> ground covered, divided by the Moon's whole surface, 37.93 million square km (from its 1,737.4 km radius).</li>
         <li><b>Lettering:</b> DejaVu Sans Bold (Bitstream Vera license).</li>
       </ul>
@@ -73,7 +72,7 @@
 <aside class="window" id="add" role="dialog" aria-labelledby="add-title" hidden>
   <div class="titlebar"><h2 class="ttl" id="add-title" tabindex="-1">Add object</h2><button class="close" aria-label="Close"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1l-8 8" stroke="#fff" stroke-width="1.8"/></svg></button></div>
   <div class="win-inner"><section>
-    <p><b>1. Copy the prompt.</b> Give it to your own AI, and replace the <b>NEEDS INPUT</b> part with your object.</p>
+    <p><b>1. Copy the prompt.</b> Give it to your own AI, and replace the <b>NEEDS INPUT</b> part with your object. It can be anything from a coin to a star. Your AI also writes a description with the math.</p>
     <div class="btns"><button class="wbtn default" id="copy-prompt">Copy the prompt</button></div>
     <details><summary>Read the prompt</summary><textarea id="prompt-text" readonly rows="10" aria-label="The prompt"></textarea></details>
     <p class="step"><b>2. Bring back the file.</b> Paste the whole reply, or choose or drop the .json file.</p>

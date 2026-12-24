@@ -4,6 +4,7 @@
  "id": "france",
  "name": "France",
  "subtitle": "mainland and Corsica",
+ "category": "countries",
  "color": "#a9b8ff",
  "kind": "area",
  "size_m": {
@@ -1251,5 +1252,35 @@
    "url": "https://www.cia.gov/the-world-factbook/about/archives/2023/field/area"
   }
  ],
- "accuracy_note": "Simplified outline. Small islands are left out."
+ "description": {
+  "summary": "Mainland France with Corsica.",
+  "math": [
+   {
+    "title": "Outline",
+    "text": "Traced from the Natural Earth 1:10m map."
+   },
+   {
+    "title": "Official area",
+    "text": "CIA World Factbook: 551,500 square km (212,935 square miles)."
+   },
+   {
+    "title": "Check",
+    "text": "The outline drawn here covers 545,900 square km. That is 1.0% under the official area."
+   },
+   {
+    "title": "Size on the Moon",
+    "text": "1,119 km from west to east and 1,056 km from south to north. Flat maps stretch places, so this one is drawn to keep the area true."
+   }
+  ],
+  "guesses": [
+   {
+    "title": "Border",
+    "text": "Simplified. Small islands are left out."
+   },
+   {
+    "title": "What counts",
+    "text": "Overseas parts of France, such as French Guiana, are not included."
+   }
+  ]
+ }
 }

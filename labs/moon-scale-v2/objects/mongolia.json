@@ -4,6 +4,7 @@
  "id": "mongolia",
  "name": "Mongolia",
  "subtitle": "country",
+ "category": "countries",
  "color": "#ffb08a",
  "kind": "area",
  "size_m": {
@@ -739,5 +740,31 @@
    "url": "https://www.cia.gov/the-world-factbook/about/archives/2023/field/area"
   }
  ],
- "accuracy_note": "Simplified outline. Small islands are left out."
+ "description": {
+  "summary": "Mongolia, between Russia and China.",
+  "math": [
+   {
+    "title": "Outline",
+    "text": "Traced from the Natural Earth 1:10m map."
+   },
+   {
+    "title": "Official area",
+    "text": "CIA World Factbook: 1,564,116 square km (603,908 square miles)."
+   },
+   {
+    "title": "Check",
+    "text": "The outline drawn here covers 1,560,000 square km. That is 0.3% under the official area."
+   },
+   {
+    "title": "Size on the Moon",
+    "text": "2,379 km from west to east and 1,182 km from south to north. Flat maps stretch places, so this one is drawn to keep the area true."
+   }
+  ],
+  "guesses": [
+   {
+    "title": "Border",
+    "text": "Simplified. Small islands are left out."
+   }
+  ]
+ }
 }

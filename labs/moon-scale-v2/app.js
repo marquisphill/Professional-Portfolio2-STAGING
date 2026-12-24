@@ -1,21 +1,23 @@
 // The page: which objects show in each scene, the two lists, and adding your own objects.
-import { readObject, scaleToPublishedArea, extent, moonShare, moonsAcross, beside } from './engine/object-format.mjs?v=c516cf55';
-import { longest, MAX_MOON, MAX_ZOOM } from './engine/plan.mjs?v=c516cf55';
-import { bbox } from './engine/geometry.mjs?v=c516cf55';
-import { DEBT_ID, DEBT_START, DEBT_MAX, dollars, readDollars, makeDebt } from './engine/debt.mjs?v=c516cf55';
-import { buildModel, drawShapes, dim, el as svgEl } from './render.js?v=c516cf55';
-import { setUpPlayer, show as showPicture, pause } from './player.js?v=c516cf55';
+import { readObject, scaleToPublishedArea, extent, moonShare, moonsAcross, beside } from './engine/object-format.mjs?v=4333a7e1';
+import { longest, MAX_MOON, MAX_ZOOM } from './engine/plan.mjs?v=4333a7e1';
+import { bbox } from './engine/geometry.mjs?v=4333a7e1';
+import { DEBT_ID, DEBT_START, DEBT_MAX, dollars, readDollars, makeDebt } from './engine/debt.mjs?v=4333a7e1';
+import { buildModel, drawShapes, dim, el as svgEl } from './render.js?v=4333a7e1';
+import { setUpPlayer, show as showPicture, pause } from './player.js?v=4333a7e1';
 
 const KEY = 'moon-scale-2', V = new URL(import.meta.url).search; // V: this build's version, so data files are never out of date
 const $ = id => document.getElementById(id);
 const full = new Map(), own = new Map(); // the two lists: objects by id
 /**
- * default: every object in the full range. `changed` holds only what the visitor switched, so new objects and a new starting set still arrive.
+ * default: every object in the Library. `changed` holds only what the visitor switched, so new objects and a new starting set still arrive.
  * mine: a few starting objects, plus the ones the visitor picked or made. Hidden ones stay in the scene but not in the picture.
  */
 const state = { scene: 'default', changed: new Map(), mine: new Set(), hidden: new Set(), given: new Set() }; // given: starting objects My scene has already had, so taking one out is for good
 let debt = DEBT_START, debtBase = null, debtDraft = null; // dollars; the object as it came; what is typed while editing, or null
 let startSet = new Set(), startMine = [], model, tab = 'full';
+let categories = [], open = null; // the Library's categories, and the id of the open one. 'showing' is everything on screen.
+const mathOpen = new Set(); // objects whose math is unfolded
 
 /** Build an HTML element. Strings become text, never markup. */
 function h(tag, props = {}, ...kids) {
@@ -126,11 +128,30 @@ function debtForm() {
     if (!n) { box.setAttribute('aria-invalid', 'true'); help.textContent = `Type an amount from $1 to ${dollars(DEBT_MAX)}.`; help.className = 'msg'; return box.focus(); }
     debt = n; full.set(DEBT_ID, makeDebt(debtBase, n)); debtDraft = null;
     showing(DEBT_ID) ? refresh(true) : (renderList(), save());
-    renderSources(); $('edit-' + DEBT_ID)?.focus();
+    $('edit-' + DEBT_ID)?.focus();
     say(`${dollars(n)} is ${get(DEBT_ID).subtitle}: a stack ${dim(get(DEBT_ID).size_m.height)} tall.`);
   };
   form.append(h('label', { for: 'debt-amount' }, 'How much do you owe, in US dollars?'), box, h('div', { className: 'btns' }, h('button', { type: 'submit', className: 'wbtn default' }, 'Save'), cancel), help);
   return form;
+}
+const steps = list => list.map(s => h('li', {}, h('b', {}, s.title + ': '), s.text));
+/** The math, the guesses and the sources behind an object. */
+function breakdown(o) {
+  const d = o.description, links = o.sources.map(s => h('li', {}, s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.title) : s.title));
+  return [
+    ...(d?.math.length ? [h('h5', {}, 'The math'), h('ol', { className: 'list' }, steps(d.math))] : []),
+    ...(d?.guesses.length ? [h('h5', {}, "Where it's a guess"), h('ul', { className: 'list' }, steps(d.guesses))] : []),
+    !d && o.accuracy_note && h('p', {}, o.accuracy_note),
+    h('h5', {}, 'Sources'), links.length ? h('ul', { className: 'list' }, links) : h('p', {}, 'None listed.'),
+  ].filter(Boolean);
+}
+/** The words under an object's name in the lists. The math unfolds. */
+function about(o) {
+  const d = h('details', { className: 'math', open: mathOpen.has(o.id) }), s = h('summary', { id: 'math-' + o.id, 'aria-label': `The math behind ${o.name}` }, 'See the math');
+  const fill = () => { if (d.open && d.children.length === 1) d.append(...breakdown(o)); };
+  d.append(s); fill();
+  d.ontoggle = () => { fill(); d.open ? mathOpen.add(o.id) : mathOpen.delete(o.id); };
+  return h('div', { className: 'about' }, h('p', {}, o.description?.summary || 'This object was made before descriptions were added.'), d);
 }
 let armed = null; // the object whose Delete button was tapped once
 function row(o) {
@@ -146,7 +167,7 @@ function row(o) {
     was ? refresh(false) : (renderList(), save()); say(`${o.name} was deleted.`);
   });
   const note = !member ? '' : !on ? 'Hidden' : misfit(o) ? "Doesn't fit" : 'Showing';
-  return h('li', { className: on ? '' : 'off' }, thumb(o), h('div', {}, h('b', {}, o.name), h('span', { className: 'hint' }, `${id === DEBT_ID ? o.subtitle + ' \u00b7 ' : ''}${sizeText(o)} \u00b7 ${beside(o) ? moonsAcross(o) : moonShare(o) + ' of the Moon'}`, note && h('span', { className: 'state' }, ` \u00b7 ${note}`))), h('div', { className: 'acts' }, acts), id === DEBT_ID && debtDraft !== null ? debtForm() : '');
+  return h('li', { className: on ? '' : 'off' }, thumb(o), h('div', {}, h('b', {}, o.name), h('span', { className: 'hint' }, `${id === DEBT_ID ? o.subtitle + ' \u00b7 ' : ''}${sizeText(o)} \u00b7 ${beside(o) ? moonsAcross(o) : moonShare(o) + ' of the Moon'}`, note && h('span', { className: 'state' }, ` \u00b7 ${note}`))), about(o), h('div', { className: 'acts' }, acts), id === DEBT_ID && debtDraft !== null ? debtForm() : '');
 }
 function renderList() {
   const focus = document.activeElement?.id, scroller = $('objects').querySelector('.win-inner'), top = scroller.scrollTop;
@@ -157,25 +178,45 @@ function renderList() {
   $('mine-label').textContent = `My scene (${state.mine.size})`;
   for (const r of document.querySelectorAll('[name=scene]')) r.checked = r.value === state.scene;
   $('reset').hidden = isMine() || !state.changed.size;
-  $('tab-full').textContent = `Full range (${full.size})`; $('tab-own').textContent = `My objects (${own.size})`;
+  $('tab-full').textContent = `Library (${full.size})`; $('tab-own').textContent = `My objects (${own.size})`;
   for (const t of ['full', 'own']) { $('tab-' + t).setAttribute('aria-selected', t === tab); $('tab-' + t).tabIndex = t === tab ? 0 : -1; }
   $('list').setAttribute('aria-labelledby', 'tab-' + tab);
   const objects = [...(tab === 'full' ? full : own).values()], find = $('find').value.trim().toLowerCase(), hits = objects.filter(o => o.name.toLowerCase().includes(find)).sort(bySize);
-  $('find').hidden = objects.length < 9;
+  $('find').hidden = objects.length < 9; $('find').placeholder = tab === 'full' ? 'Search the whole Library' : 'Find an object';
   const group = (title, items) => items.length ? [h('h3', {}, title), h('ul', { className: 'rows' }, items.map(row))] : [];
-  $('list').replaceChildren(...(!objects.length ? [emptyList()] : hits.length || !find ? [...group('Big: on the Moon, or beside it', hits.filter(o => !o.zoomable)), ...group('Small: on the Moon and in the zoom', hits.filter(o => o.zoomable))] : [h('p', { className: 'empty' }, 'Nothing with that name.')]));
+  $('list').replaceChildren(...(tab === 'full' && !find ? open ? categoryPage() : [categoryGrid()] : !objects.length ? [emptyList()] : hits.length || !find ? [...group('Big: on the Moon, or beside it', hits.filter(o => !o.zoomable)), ...group('Small: on the Moon and in the zoom', hits.filter(o => o.zoomable))] : [h('p', { className: 'empty' }, 'Nothing with that name.')]));
   if (focus && document.activeElement?.id !== focus) $(focus)?.focus({ preventScroll: true });
   scroller.scrollTop = top;
+}
+const inCategory = id => id === 'showing' ? shown() : [...full.values()].filter(o => o.category === id);
+/** Every category as a button with a few of its objects. Empty ones are shown, so people know what is coming. */
+function categoryGrid() {
+  const card = (id, name, blurb) => {
+    const items = inCategory(id).sort(bySize), pick = items.length > 3 ? [items[0], items[items.length >> 1], items.at(-1)] : items;
+    const b = h('button', { className: 'cat', id: 'cat-' + id, disabled: !items.length }, h('span', { className: 'pics' }, pick.map(o => thumb(o).cloneNode(true))), h('b', {}, name),
+      h('span', { className: 'hint' }, blurb), h('span', { className: 'n' }, items.length ? `${items.length} object${items.length > 1 ? 's' : ''}` : 'Coming soon'));
+    b.onclick = () => openCategory(id);
+    return h('li', { className: id === 'showing' ? 'wide' : '' }, b);
+  };
+  return h('ul', { className: 'cats' }, card('showing', 'On screen now', 'Everything in the scene you are looking at.'), categories.map(c => card(c.id, c.name, c.blurb)));
+}
+function categoryPage() {
+  const c = open === 'showing' ? { name: 'On screen now', blurb: 'Hide one to make room for another.' } : categories.find(c => c.id === open), items = inCategory(open).sort(bySize);
+  const back = h('button', { className: 'wbtn', id: 'cat-back' }, '\u2039 All categories');
+  back.onclick = () => openCategory(null);
+  return [back, h('h3', { id: 'cat-title', tabIndex: -1 }, `${c.name} (${items.length})`), h('p', { className: 'hint' }, c.blurb), items.length ? h('ul', { className: 'rows' }, items.map(row)) : h('p', { className: 'empty' }, 'Nothing is showing.')];
+}
+/** Open a category, or go back to all of them with null. */
+function openCategory(id) {
+  const from = open;
+  open = id; armed = null; debtDraft = null; renderList();
+  (id ? $('cat-title') : $('cat-' + from))?.focus({ preventScroll: true });
+  (id ? $('list') : $('cat-' + from))?.scrollIntoView({ block: id ? 'start' : 'center' });
 }
 function emptyList() {
   const b = h('button', { className: 'wbtn default' }, 'Add object');
   b.onclick = () => openWindow('add');
   return h('div', { className: 'empty' }, h('p', {}, "You haven't made any objects yet."), h('div', { className: 'btns' }, b));
-}
-function renderSources() {
-  $('sources').replaceChildren(...[...full.values(), ...own.values()].sort((a, b) => a.name.localeCompare(b.name)).map(o => h('div', { className: 'src' }, h('b', {}, o.name),
-    ...o.sources.map(s => h('div', {}, s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.title) : s.title)),
-    o.sources.length ? '' : h('div', {}, 'No sources were listed.'), o.accuracy_note && h('p', {}, o.accuracy_note))));
 }
 /** Open one window, or close them with null. */
 function openWindow(id) {
@@ -183,7 +224,7 @@ function openWindow(id) {
   pause(); armed = null; debtDraft = null;
   for (const w of ['objects', 'add']) { $(w).hidden = w !== id; $('open-' + w).setAttribute('aria-expanded', w === id); }
   document.documentElement.classList.toggle('docked', !!id);
-  if (id === 'objects') { renderList(); renderSources(); }
+  if (id === 'objects') renderList();
   if (id) $(id + '-title').focus({ preventScroll: true }); else if (was) $('open-' + was).focus({ preventScroll: true });
 }
 
@@ -194,7 +235,7 @@ async function copy(text, field) {
 }
 function check(input) {
   let r;
-  try { r = readObject(input); } catch (e) { console.error(e); r = { object: null, errors: ['That file could not be read.'], warnings: [] }; }
+  try { r = readObject(input, { describe: true }); } catch (e) { console.error(e); r = { object: null, errors: ['That file could not be read.'], warnings: [] }; }
   r.object ? showPreview(r.object, r.warnings) : showErrors(r.errors);
   $('result').focus(); $('result').scrollIntoView({ block: 'nearest' });
 }
@@ -215,8 +256,7 @@ function showPreview(o, warnings) {
     b.onclick = () => { showPreview(scaleToPublishedArea(o), warnings.filter(w => !w.includes('published area'))); say('The outline now matches the published area.'); box.focus(); };
     kids.push(h('div', { className: 'btns' }, b));
   }
-  kids.push(h('b', {}, 'Sources'), h('ul', { className: 'list' }, o.sources.length ? o.sources.map(s => h('li', {}, s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.title) : s.title)) : h('li', {}, 'None listed')));
-  if (o.accuracy_note) kids.push(h('p', { className: 'hint' }, o.accuracy_note));
+  kids.push(h('p', {}, o.description.summary), ...breakdown(o));
   const add = h('button', { className: 'wbtn default' }, 'Add it'), no = h('button', { className: 'wbtn' }, 'Cancel');
   no.onclick = () => { box.replaceChildren(); $('paste').focus(); };
   add.onclick = () => {
@@ -230,7 +270,7 @@ function showPreview(o, warnings) {
 }
 const near = (a, b) => typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) <= 1e-3 + 1e-6 * Math.abs(a)
   : a && b && typeof a === 'object' && typeof b === 'object' ? Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => near(a[k], b[k])) : a === b;
-/** Put an object in My objects. Its id starts with "my-", so it can never clash with the full range. Returns the id. */
+/** Put an object in My objects. Its id starts with "my-", so it can never clash with the Library. Returns the id. */
 function keep(o) {
   const base = 'my-' + o.id.replace(/^(my-)+/, '');
   let id = base;
@@ -252,7 +292,7 @@ function wire() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.window:not([hidden])')) openWindow(null); });
   for (const r of document.querySelectorAll('[name=scene]')) r.onchange = () => { switchScene(r.value); say(isMine() && !state.mine.size ? 'My scene is empty. Tap Add to My scene on any object.' : ''); };
   $('reset').onclick = () => { state.changed.clear(); refresh(true); say('The default scene is back to how it started.'); $('objects-title').focus({ preventScroll: true }); };
-  const tabs = ['full', 'own'], pickTab = t => { tab = t; armed = null; $('find').value = ''; renderList(); };
+  const tabs = ['full', 'own'], pickTab = t => { tab = t; open = null; armed = null; $('find').value = ''; renderList(); };
   for (const t of tabs) {
     $('tab-' + t).onclick = () => pickTab(t);
     $('tab-' + t).onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const other = tabs.find(x => x !== t); pickTab(other); $('tab-' + other).focus(); } };
@@ -273,11 +313,12 @@ function wire() {
 }
 async function main() {
   const text = async p => { const r = await fetch(p + V); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.text(); };
-  const [library, start, prompt] = await Promise.all([text('library.json'), text('scene-default.json'), text('prompt/object-prompt.txt'), document.fonts.load('bold 20px MoonSans').catch(() => {})]);
+  const [library, start, cats, prompt] = await Promise.all([text('library.json'), text('scene-default.json'), text('categories.json'), text('prompt/object-prompt.txt'), document.fonts.load('bold 20px MoonSans').catch(() => {})]);
   for (const raw of JSON.parse(library)) { // one bad file never stops the others
     let r; try { r = readObject(raw); } catch (e) { r = { errors: [e.message] }; }
     if (r.object) full.set(r.object.id, r.object); else console.error('Skipped an object:', raw?.name, r.errors);
   }
+  categories = JSON.parse(cats);
   const first = JSON.parse(start);
   startSet = new Set(first.show.filter(id => full.has(id))); startMine = first.my_scene.filter(id => full.has(id));
   $('prompt-text').value = prompt;

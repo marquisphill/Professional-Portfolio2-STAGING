@@ -5,7 +5,7 @@
     {
       "slug": "moon-scale-v2",
       "title": "Moon scale 2",
-      "summary": "Sample data, not real results. A simpler, full-screen Moon scale: zoom from the whole Moon down to a coin, hide or show objects from the Full range, and build your own scene with objects made by any AI.",
+      "summary": "Sample data, not real results. A simpler, full-screen Moon scale: zoom from the whole Moon down to a coin, browse a Library of objects with the math behind each one, and build your own scene with objects made by any AI.",
       "date": "2026-12-24",
       "url": "labs/moon-scale-v2/",
       "sample_data": true

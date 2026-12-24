@@ -8,6 +8,7 @@ export function readDollars(text) {
   const s = String(text).replace(/[$,\s]/g, ''), n = Math.round(Number(s));
   return /^\d+(\.\d*)?$/.test(s) && n >= 1 && n <= DEBT_MAX ? n : null;
 }
+const tall = m => { const [v, u] = m >= 1000 ? [m / 1000, 'km'] : m >= 1 ? [m, 'm'] : m >= .01 ? [m * 100, 'cm'] : [m * 1000, 'mm']; return `${+v.toPrecision(4)} ${u}`; };
 /** The stack for an amount. `base` is the object from objects/your-debt.json, cleaned by readObject. */
 export function makeDebt(base, amount) {
   const count = amount, height = count * BILL, { width } = base.size_m, x = -width / 2, side = [];
@@ -22,5 +23,17 @@ export function makeDebt(base, amount) {
   const bills = `${count.toLocaleString('en-US')} x $1 ${count === 1 ? 'bill' : 'bills'}`;
   return { ...base, name: `Your Debt: ${dollars(amount)}`, subtitle: bills, size_m: { ...base.size_m, height }, side,
     sources: base.sources.filter(s => amount === DEBT_START || !s.title.startsWith('Experian')),
-    accuracy_note: `${amount === DEBT_START ? 'The 2025 average total US consumer debt, not any real person\'s.' : 'An amount you typed in.'} ${bills}, stacked flat at the official thickness of 0.0043 inches (0.109 mm) each. No bands or air gaps, so a real stack of used bills would be a little taller. The drawing of the bill is simplified.` };
+    description: {
+      summary: amount === DEBT_START ? 'The average total debt of US consumers in 2025, as one stack of $1 bills.' : 'The amount you typed in, as one stack of $1 bills.',
+      math: [
+        { title: 'Amount', text: amount === DEBT_START ? `${dollars(amount)} is the average total debt in Experian's 2025 review.` : `${dollars(amount)}, the amount you typed in.` },
+        { title: 'Bills', text: `${dollars(amount)} ÷ $1 = ${count.toLocaleString('en-US')} ${count === 1 ? 'bill' : 'bills'}.` },
+        { title: 'One bill', text: '6.14 × 2.61 × 0.0043 inches. The thickness is 0.0043 × 25.4 = 0.10922 mm.' },
+        { title: 'Height', text: `${count.toLocaleString('en-US')} × 0.10922 mm = ${tall(height)}.` },
+      ],
+      guesses: [
+        { title: 'Air', text: 'None is counted. Used bills are wrinkled, so a real stack would be a little taller.' },
+        { title: 'Drawing', text: 'The face of the bill is simplified.' },
+      ],
+    } };
 }

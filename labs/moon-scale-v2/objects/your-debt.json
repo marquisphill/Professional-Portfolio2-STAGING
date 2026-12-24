@@ -4,6 +4,7 @@
   "id": "your-debt",
   "name": "Your Debt",
   "subtitle": "105,444 x $1 bills",
+  "category": "about-you",
   "color": "#a9c3a1",
   "kind": "structure",
   "zoomable": true,
@@ -1721,5 +1722,35 @@
       "url": "https://files.stlouisfed.org/files/htdocs/wp/2007/2007-011.pdf#page=54"
     }
   ],
-  "accuracy_note": "The 2025 average total US consumer debt, not any real person's. 105,444 x $1 bills, stacked flat at the official thickness of 0.0043 inches (0.109 mm) each. No bands or air gaps, so a real stack of used bills would be a little taller. The drawing of the bill is simplified."
+  "description": {
+    "summary": "The average total debt of US consumers in 2025, as one stack of $1 bills.",
+    "math": [
+      {
+        "title": "Amount",
+        "text": "$105,444 is the average total debt in Experian's 2025 review."
+      },
+      {
+        "title": "Bills",
+        "text": "$105,444 ÷ $1 = 105,444 bills."
+      },
+      {
+        "title": "One bill",
+        "text": "6.14 × 2.61 × 0.0043 inches. The thickness is 0.0043 × 25.4 = 0.10922 mm."
+      },
+      {
+        "title": "Height",
+        "text": "105,444 × 0.10922 mm = 11.52 m."
+      }
+    ],
+    "guesses": [
+      {
+        "title": "Air",
+        "text": "None is counted. Used bills are wrinkled, so a real stack would be a little taller."
+      },
+      {
+        "title": "Drawing",
+        "text": "The face of the bill is simplified."
+      }
+    ]
+  }
 }

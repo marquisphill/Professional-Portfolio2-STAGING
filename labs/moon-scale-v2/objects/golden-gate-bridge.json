@@ -3,7 +3,7 @@
  "version": 1,
  "id": "golden-gate-bridge",
  "name": "Golden Gate Bridge",
- "subtitle": "San Francisco",
+ "subtitle": "San Francisco", "category": "landmarks",
  "color": "#ff8a5c",
  "kind": "structure",
  "size_m": {
@@ -1207,5 +1207,5 @@
    "url": "https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/"
   }
  ],
- "accuracy_note": "Length, main span, side spans and tower height are accurate. Height is measured from the water. Approach supports are a simple sketch."
+ "description": {"summary":"San Francisco, end to end.","math":[{"title":"Length","text":"2,737 m (1.7 miles), with its approaches."},{"title":"Towers","text":"227 m (746 ft) above the water."},{"title":"Width","text":"27.4 m (90 ft)."}],"guesses":[{"title":"Height","text":"Measured from the water, so on the Moon it stands as if the water line were the ground."},{"title":"Approaches","text":"The supports at each end are a simple sketch."}]}
 }

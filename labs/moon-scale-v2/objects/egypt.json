@@ -4,6 +4,7 @@
  "id": "egypt",
  "name": "Egypt",
  "subtitle": "country",
+ "category": "countries",
  "color": "#f2d27a",
  "kind": "area",
  "size_m": {
@@ -415,5 +416,31 @@
    "url": "https://www.cia.gov/the-world-factbook/about/archives/2023/field/area"
   }
  ],
- "accuracy_note": "Simplified outline. Small islands are left out."
+ "description": {
+  "summary": "Egypt, from the Mediterranean coast down to Sudan.",
+  "math": [
+   {
+    "title": "Outline",
+    "text": "Traced from the Natural Earth 1:10m map."
+   },
+   {
+    "title": "Official area",
+    "text": "CIA World Factbook: 1,001,450 square km (386,662 square miles)."
+   },
+   {
+    "title": "Check",
+    "text": "The outline drawn here covers 999,800 square km. That is 0.2% under the official area."
+   },
+   {
+    "title": "Size on the Moon",
+    "text": "1,228 km from west to east and 1,086 km from south to north. Flat maps stretch places, so this one is drawn to keep the area true."
+   }
+  ],
+  "guesses": [
+   {
+    "title": "Border",
+    "text": "Simplified. Small islands are left out."
+   }
+  ]
+ }
 }
