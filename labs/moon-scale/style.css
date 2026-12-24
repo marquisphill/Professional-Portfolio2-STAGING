@@ -105,7 +105,7 @@ dialog[open]{display:flex;flex-direction:column}
 html.playing{overflow:hidden}
 #player{position:fixed;inset:0;z-index:60;width:100%;height:100%;display:flex;flex-direction:column;background:#000;color:#fff}
 #player[hidden]{display:none}
-#frame{position:relative;flex:1;min-height:0;overflow:hidden;background:#000}
+#frame{touch-action:none;position:relative;flex:1;min-height:0;overflow:hidden;background:#000}
 #frame-moon{position:absolute;left:0;top:0;width:1920px;height:1280px;max-width:none;transform-origin:0 0;will-change:transform}
 #frame-svg,#frame-svg svg{position:absolute;inset:0;width:100%;height:100%}
 #caption{position:absolute;left:10px;top:10px;max-width:min(64%,420px);padding:8px 12px;border-radius:4px;background:rgba(5,8,12,.78);font-size:14px;line-height:1.35;pointer-events:none}
@@ -114,17 +114,36 @@ html.playing{overflow:hidden}
 #cap-width{font-size:20px;font-weight:700}
 #player-bar{padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#0b1210;gap:8px}
 #player-bar fieldset{max-width:380px}
-#player-bar .wbtn{min-width:112px;font-weight:600}
+#player-bar .wbtn{min-width:0;font-weight:600;white-space:nowrap}
 #p-exit{margin-left:auto}
-#p-reverse[aria-pressed=true]{background:#fff;color:#0b1210;border-color:#fff;text-decoration:underline;text-underline-offset:3px}
-#p-reverse[aria-disabled=true]{opacity:.5}
+#lever{position:absolute;right:0;bottom:4px;height:min(330px,46%);aspect-ratio:300/350;overflow:visible;pointer-events:none;outline:none;opacity:.85}
+#lever.held,#lever:focus-visible{opacity:1}
+#lever path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#lever .edge{stroke:#000;stroke-opacity:.7;stroke-width:18}
+#lever .track{stroke:#3f7bff;stroke-width:11}
+#lever .hit{stroke:transparent;stroke-width:70;pointer-events:stroke;cursor:grab;touch-action:none}
+#lever.held .hit{cursor:grabbing}
+#lever text{fill:#fff;font-size:17px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#000;stroke-opacity:.8;stroke-width:4px;user-select:none;-webkit-user-select:none}
+#knob circle{fill:#fff;stroke:#0b1210;stroke-width:3}
+#knob path{stroke:#0b1210;stroke-width:4}
+#lever:focus-visible #knob circle{stroke:#ffd84d;stroke-width:6}
+:is(#p-up,#p-down)[aria-pressed=true]{background:#fff;color:#0b1210;border-color:#fff;text-decoration:underline;text-underline-offset:3px}
+#player-bar [aria-disabled=true]{opacity:.5}
 #full{margin-left:auto}
 @media (max-width:639px){
-  #player-bar{flex-wrap:wrap}#player-bar .wbtn{flex:1;min-width:0;padding:6px 8px}#player-bar fieldset{order:1;flex:1 0 100%;max-width:none}#player-bar .wide{display:none}#player-bar label,#play-bar label{max-width:none}
+  #play-bar label{max-width:none}
   #play-bar{flex-wrap:wrap}#play-bar .wbtn{flex:1}#play-bar fieldset{order:1;flex:1 0 100%}
 }
-@media (max-width:760px) and (min-width:640px){#player-bar .wide{display:none}#player-bar .wbtn{min-width:92px}}
-@media (max-height:460px){#caption{font-size:12px;padding:5px 9px}#cap-width{font-size:16px}#player-bar{padding-top:4px;padding-bottom:4px}}
+@media (max-width:900px){#player-bar .wide{display:none}}
+@media (max-width:779px){
+  /* first row: up, pause, down. Second row: speed and exit. */
+  #player-bar{display:grid;grid-template-columns:5fr 3.4fr 5.6fr}
+  #player-bar .wbtn{padding:6px 4px;gap:4px}
+  #player-bar fieldset{grid-column:1/3;max-width:none}
+  #player-bar label{max-width:none}
+  #p-exit{margin:0}
+}
+@media (max-height:460px){#lever{height:165px;right:8px}#lever text{font-size:24px}#caption{font-size:12px;padding:5px 9px}#cap-width{font-size:16px}#player-bar{padding-top:4px;padding-bottom:4px}}
 dialog::backdrop{background:rgba(0,0,0,.75)}
 .vbody{flex:1;min-height:0;overflow:auto;background:var(--pane);margin:0 7px}
 .vscroll{overflow-x:auto;overscroll-behavior-x:contain;background:#080a0f}
@@ -140,3 +159,4 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 
 .toast{position:fixed;z-index:40;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 24px));padding:10px 16px;border:1px solid var(--accent);border-radius:6px;background:#0f2419;color:#e6f2ea;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 .toast:empty{display:none}
+@media (max-width:379px){#player-bar .wbtn{font-size:13px}}

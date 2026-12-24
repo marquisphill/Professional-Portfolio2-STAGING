@@ -88,8 +88,13 @@
 </dialog>
 <div id="player" role="dialog" aria-modal="true" aria-label="Full-screen zoom" hidden>
   <div id="frame"><img id="frame-moon" src="assets/moon.jpg" alt=""><div id="frame-svg"></div>
-    <div id="caption"><p id="cap-count"></p><p id="cap-width"></p><p id="cap-see"></p><p id="cap-compare"></p><p id="cap-zoom"></p></div></div>
-  <div class="vplay" id="player-bar"><button class="wbtn" id="p-reverse" aria-pressed="false">&#9664;&#xFE0E; Reverse</button><button class="wbtn" id="p-play">&#9654;&#xFE0E; Play</button>
+    <div id="caption"><p id="cap-count"></p><p id="cap-width"></p><p id="cap-see"></p><p id="cap-compare"></p><p id="cap-zoom"></p></div>
+    <svg id="lever" viewBox="-40 -40 300 350" role="slider" tabindex="0" aria-label="Zoom lever. Hold right to zoom in, left to zoom out." aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Stopped">
+      <path class="edge" d="M0 262Q102 58 209 0"/><path class="track" d="M0 262Q102 58 209 0"/><path class="hit" d="M0 262Q102 58 209 0"/>
+      <text x="58" y="290">Zoom out</text><text x="256" y="50" style="text-anchor:end">Zoom in</text>
+      <g id="knob"><circle r="27"/><path d="M-9 -6L-17 0L-9 6M9 -6L17 0L9 6"/></g>
+    </svg></div>
+  <div class="vplay" id="player-bar"><button class="wbtn" id="p-up" aria-pressed="false">&#9650;&#xFE0E; Thrusters up</button><button class="wbtn" id="p-pause">&#10074;&#10074; Pause</button><button class="wbtn" id="p-down" aria-pressed="false">&#9660;&#xFE0E; Thrusters down</button>
     <fieldset><legend>Panels a second</legend><label><input type="radio" name="player-speed" value="1"><span>1</span></label><label><input type="radio" name="player-speed" value="2" checked><span>2</span></label><label><input type="radio" name="player-speed" value="5"><span>5</span></label><label><input type="radio" name="player-speed" value="10"><span>10</span></label></fieldset>
     <button class="wbtn" id="p-exit">Exit<span class="wide">full screen</span></button></div>
 </div>

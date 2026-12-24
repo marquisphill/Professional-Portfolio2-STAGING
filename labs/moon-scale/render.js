@@ -563,7 +563,7 @@ export function moonLayers(m) {
  */
 export function makeCamera(m, W, H) {
   const { plan } = m, views = [...plan.views, plan.finale], kOf = v => W / v.widthM;
-  const s0 = Math.min(W / 1920, H / 1280), p0 = [(W - 1920 * s0) / 2, H - 1280 * s0]; // photo sits on the bottom edge
+  const s0 = Math.min(W / 1920, H / 1280), p0 = [(W - 1920 * s0) / 2, Math.max(0, H - 1280 * s0 - .9 * Math.min(330, .46 * H))]; // on tall screens the photo sits above the zoom lever
   const at = placeOnMoon([[plan.targetX, plan.anchorY], [plan.targetX + 1, plan.anchorY], [plan.targetX, plan.anchorY + 1]], plan.normal).px;
   const T = at[0], e = [at[1][0] - T[0], at[1][1] - T[1]], n = [at[2][0] - T[0], at[2][1] - T[1]];
   // Near its edge the Moon is seen at a slant. N straightens the photo at the target, so it ends as the flat view 1.
@@ -575,7 +575,7 @@ export function makeCamera(m, W, H) {
   const flat = (i, u) => { // between view i and i + 1 (0-based)
     const a = views[i], b = views[Math.min(40, i + 1)], k = kOf(a) * (kOf(b) / kOf(a)) ** u;
     const one = (kind, op) => ({ kind, op, v: { kind, pxPerM: k, x: mix(line(i), line(Math.min(40, i + 1)), u) * W, originY: kind === 'side' ? floor : H / 2 } });
-    return a.kind === b.kind ? [one(a.kind, 1)] : [one(a.kind, 1), one(b.kind, u)];
+    return a.kind === b.kind ? [one(a.kind, 1)] : [one(a.kind, 1), one(b.kind, clamp((u - .35) / .3))].filter(x => x.op);
   };
   return { W, H, start, end: start + 40, at(pos) {
     if (pos >= start) { const i = Math.min(40, Math.floor(pos - start + 1e-9)); return { scenes: flat(i, clamp(pos - start - i)), view: clamp(Math.round(pos - start), 0, 40) }; }
