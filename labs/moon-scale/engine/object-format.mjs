@@ -1,5 +1,5 @@
 // Reads, checks and cleans an object file. Files come from strangers' AIs: treat them as data only.
-import { bbox, ringArea, lonLatToMetres } from './geometry.mjs';
+import { bbox, ringArea, lonLatToMetres } from './geometry.mjs?v=0ac558e7';
 
 export const LIMITS = { bytes: 400_000, shapes: 600, points: 20_000, maxMetres: 2_600_000, minMetres: 0.01, zoomMetres: 300_000 };
 const COLOR = /^#[0-9a-f]{6}$/i;

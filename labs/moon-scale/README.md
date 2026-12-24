@@ -14,6 +14,6 @@ Real things drawn on a photo of the Moon at one true scale, with a 41-step zoom.
 | `prompt/object-prompt.txt` | What visitors give their own AI |
 | `docs/` | Layout and file format |
 | `tests/` | `node --test tests/engine.test.mjs` |
-| `make-kit.sh` | Rebuilds `moon-scale-app.zip`. Run it after any change. |
+| `make-kit.sh` | Stamps file versions and rebuilds `moon-scale-app.zip`. Run it after any change. |
 
 Object files come from strangers. Everything goes through `readObject`, and their text is only ever set with `textContent`. Credits are in `ATTRIBUTION.md`.

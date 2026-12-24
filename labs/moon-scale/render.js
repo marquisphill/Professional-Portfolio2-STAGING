@@ -1,8 +1,8 @@
 // Draws a scene as SVG. No page logic here. Positions and scale come from engine/plan.mjs.
 // Object files come from strangers, so their text only ever goes in through textContent.
-import { LAYOUT, longest, pickZoomRoles, planZoom, planMoon, nextBox, firstBoxOnMoon } from './engine/plan.mjs';
-import { placeOnMoon, bbox } from './engine/geometry.mjs';
-import { extent } from './engine/object-format.mjs';
+import { LAYOUT, longest, pickZoomRoles, planZoom, planMoon, nextBox, firstBoxOnMoon } from './engine/plan.mjs?v=0ac558e7';
+import { placeOnMoon, bbox } from './engine/geometry.mjs?v=0ac558e7';
+import { extent } from './engine/object-format.mjs?v=0ac558e7';
 
 const NS = 'http://www.w3.org/2000/svg';
 const OR = '#ffb833', BLUE = '#8cd9ff', WH = '#ffffff', SOFT = '#ebebeb', ZOOM = '#bfcce0', DIM = '#cccccc';

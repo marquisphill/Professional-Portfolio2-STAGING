@@ -1,11 +1,11 @@
 // The page: which objects are where, the Objects panel, adding objects, saving and downloads.
-import { readObject, scaleToPublishedArea, extent } from './engine/object-format.mjs';
-import { pickZoomRoles, zoomSlotFor, longest } from './engine/plan.mjs';
-import { bbox } from './engine/geometry.mjs';
-import { buildModel, blocks, blockSvg, caption, mathRows, mathFacts, enlarged, lineAt, wholeSvg, pageHeight, blockTop, blockShown, drawShapes, dim, el as svgEl } from './render.js';
+import { readObject, scaleToPublishedArea, extent } from './engine/object-format.mjs?v=0ac558e7';
+import { pickZoomRoles, zoomSlotFor, longest } from './engine/plan.mjs?v=0ac558e7';
+import { bbox } from './engine/geometry.mjs?v=0ac558e7';
+import { buildModel, blocks, blockSvg, caption, mathRows, mathFacts, enlarged, lineAt, wholeSvg, pageHeight, blockTop, blockShown, drawShapes, dim, el as svgEl } from './render.js?v=0ac558e7';
 
 const BUNDLED = ['texas', 'portugal', 'sicily', 'hawaii-big-island', 'lake-okeechobee', 'new-york-city', 'metlife-stadium', 'apollo-flag', 'iceland', 'lake-superior', 'golden-gate-bridge', 'blue-whale'];
-import { openPlayer, setUpPlayer } from './player.js';
+import { openPlayer, setUpPlayer } from './player.js?v=0ac558e7';
 const MOON = 'assets/moon.jpg', FONT_FILE = 'assets/moon-sans-bold.woff2', KEY = 'moon-scale-v1', MAX_MOON = 5;
 const $ = id => document.getElementById(id);
 const library = new Map(), mine = new Set(); // every object by id; ids the visitor added

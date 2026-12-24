@@ -1,7 +1,7 @@
 // Works out where everything goes: the line-up on the Moon and the 41 zoom panels.
 // Layout positions are fixed; only the objects and the zoom widths change.
-import { pixelToNormal, placeOnMoon, pxPerKm, bbox } from './geometry.mjs';
-import { extent } from './object-format.mjs';
+import { pixelToNormal, placeOnMoon, pxPerKm, bbox } from './geometry.mjs?v=0ac558e7';
+import { extent } from './object-format.mjs?v=0ac558e7';
 
 export const LAYOUT = {
   width: 1920, height: 10885,

@@ -1,5 +1,5 @@
 // Full-screen zoom: starts on the whole Moon and glides through all 41 views in one frame that never changes size.
-import { makeCamera, moonLayers, frameOnMoon, drawFrame, frameCaption, el } from './render.js';
+import { makeCamera, moonLayers, frameOnMoon, drawFrame, frameCaption, el } from './render.js?v=0ac558e7';
 
 const $ = id => document.getElementById(id);
 const HOLD = 900; // ms on the whole Moon before the zoom starts
