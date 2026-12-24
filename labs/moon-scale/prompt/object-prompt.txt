@@ -12,15 +12,18 @@ HOW TO WORK
 5. Draw it, check it, then reply with the finished file.
 
 ZOOM
-The app has a photo of the Moon and, under it, 41 zoom panels that close in step by step. Every object goes on the Moon. Zoomable objects also go in the zoom panels.
+The app has a photo of the Moon and, under it, 41 zoom panels that close in step by step. Every object goes on the Moon. Zoomable objects also go in the zoom panels, standing in a row from biggest to smallest with the other objects there.
 - "zoomable": true for anything up to 100 km across: cities, small islands, lakes, parks, buildings, bridges, ships, vehicles, animals, people, objects. They are tiny or invisible on the photo, so people need the panels to see them.
 - "zoomable": false for anything more than 100 km across: countries, states, big islands, big lakes. They are easy to see on the photo.
-- If it is true, draw for a close look. The last panel can fill the screen with the object, so include the parts people would recognize up close. A zoomable structure needs a good "side" view, because the later panels look from the ground.
+- If it is true, draw for a close look. As the zoom closes in, each object grows until it fills the view, then slides off to the left. The smallest one stays to the end. Include the parts people would recognize up close.
+- The first panels look straight down and the rest look from the ground. With a full row of objects, the ground view can start as early as panel 5, so the "side" view is what people see most. Put your best work there.
+- Flat places such as parks and lakes only show in the panels that look straight down, so they need a good "top" view.
 - Don't write any code for this. The app reads "zoomable", builds the panels and adds the buttons. "Hide zoom" takes the object out of the panels and leaves it on the Moon. "Hide" removes it from both.
 
 FILE RULES
 - One JSON object. No comments, no trailing commas, no code. Under 400 KB.
 - All lengths are in metres, as plain numbers.
+- The longest side must be between 1 cm and 3,000 km (0.01 to 3000000). Anything bigger won't fit on the visible side of the Moon. If the object is outside those limits, say so instead of making a file. Never change its size to make it fit.
 - size_m: width is left to right, depth is front to back (or south to north), height is ground to top. Use height 0 for an area.
 - Colors are six-digit hex, like "#8cd9ff". Use the object's real colors where it has them. Avoid very dark colors, because the background is nearly black.
 - name: 24 characters or fewer. subtitle: 28 or fewer, or "".
@@ -48,6 +51,7 @@ CHECK BEFORE YOU REPLY
 - The top drawing's width and depth, and the side drawing's width and height, match size_m within 5%.
 - An area's outline is within 5% of published_area_km2.
 - Every polygon goes around in order and doesn't cross itself.
+- The longest side is between 1 cm and 3,000 km.
 - "zoomable" is true or false and matches the size rule.
 - The JSON is valid.
 
