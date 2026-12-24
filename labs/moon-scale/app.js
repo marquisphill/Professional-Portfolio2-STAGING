@@ -1,15 +1,16 @@
 // The page: which objects are where, the Objects panel, adding objects, saving and downloads.
-import { readObject, scaleToPublishedArea, extent } from './engine/object-format.mjs?v=0ac558e7';
-import { pickZoomRoles, zoomSlotFor, longest } from './engine/plan.mjs?v=0ac558e7';
-import { bbox } from './engine/geometry.mjs?v=0ac558e7';
-import { buildModel, blocks, blockSvg, caption, mathRows, mathFacts, enlarged, lineAt, wholeSvg, pageHeight, blockTop, blockShown, drawShapes, dim, el as svgEl } from './render.js?v=0ac558e7';
+import { readObject, scaleToPublishedArea, extent, moonShare } from './engine/object-format.mjs?v=a889f794';
+import { pickZoomRoles, zoomSlotFor, longest, MAX_ZOOM } from './engine/plan.mjs?v=a889f794';
+import { bbox } from './engine/geometry.mjs?v=a889f794';
+import { buildModel, blocks, blockSvg, blockHeight, caption, mathRows, mathFacts, enlarged, lineAt, wholeSvg, pageHeight, blockTop, blockShown, drawShapes, dim, el as svgEl } from './render.js?v=a889f794';
 
-const BUNDLED = ['texas', 'portugal', 'sicily', 'hawaii-big-island', 'lake-okeechobee', 'new-york-city', 'metlife-stadium', 'apollo-flag', 'iceland', 'lake-superior', 'golden-gate-bridge', 'blue-whale'];
-import { openPlayer, setUpPlayer } from './player.js?v=0ac558e7';
+const BUNDLED = ['texas', 'portugal', 'sicily', 'hawaii-big-island', 'lake-okeechobee', 'new-york-city', 'metlife-stadium', 'apollo-flag', 'iceland', 'lake-superior', 'golden-gate-bridge', 'blue-whale',
+  'kazakhstan', 'mongolia', 'egypt', 'france', 'colorado', 'phobos', 'dinosaur-asteroid', 'central-park', 'burj-khalifa', 'eiffel-tower', 'titanic', 'saturn-v', 'boeing-747', 't-rex', 'lunar-module', 'giraffe', 'astronaut', 'cat', 'basketball', 'bank-card', 'us-quarter'];
+import { openPlayer, setUpPlayer } from './player.js?v=a889f794';
 const MOON = 'assets/moon.jpg', FONT_FILE = 'assets/moon-sans-bold.woff2', KEY = 'moon-scale-v1', MAX_MOON = 5;
 const $ = id => document.getElementById(id);
 const library = new Map(), mine = new Set(); // every object by id; ids the visitor added
-let start, state, model;                      // state: { moon: [ids], zoom: [three ids], hidden: Set of ids, zoomOff: Set of zoom ids shown on the Moon only }
+let scenes, before = null, state, model;                      // state: { moon: [ids], zoom: [three or more ids], hidden: Set of ids, zoomOff: Set of zoom ids shown on the Moon only }
 
 /** Build an HTML element. Strings become text, never markup. */
 function h(tag, props = {}, ...kids) {
@@ -39,7 +40,7 @@ function apply(next) {
   let m;
   for (const x of [...next.zoomOff]) if (!next.zoom.includes(x)) next.zoomOff.delete(x);
   try { m = buildModel({ moon: next.moon.map(get), zoom: next.zoom.map(get), hidden: next.hidden, zoomOff: next.zoomOff }); } catch (e) { console.error(e); return 'Those objects could not be drawn together.'; }
-  next.zoom = [roles.large.id, roles.medium.id, roles.small.id];
+  next.zoom = roles.list.map(o => o.id);
   next.moon.sort((a, b) => longest(get(b)) - longest(get(a)));
   state = next; model = m;
   redraw(); renderPanel(); save();
@@ -54,10 +55,10 @@ function swapIn(old, id) {
   for (const x of [...next.hidden]) if (![...next.moon, ...next.zoom].includes(x)) next.hidden.delete(x);
   return apply(next);
 }
-const plain = () => ({ format: 'moon-scale-scene', version: 1, moon: state.moon, zoom: { large: state.zoom[0], medium: state.zoom[1], small: state.zoom[2] }, hidden: [...state.hidden], zoom_off: [...state.zoomOff] });
+const plain = () => ({ format: 'moon-scale-scene', version: 1, moon: state.moon, zoom: { large: state.zoom[0], medium: state.zoom[1], small: state.zoom.at(-1) }, zoom_more: state.zoom.slice(2, -1), hidden: [...state.hidden], zoom_off: [...state.zoomOff] });
 let storageWorks = true;
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ ...plain(), objects: [...mine].map(get) })); storageWorks = true; }
+  try { localStorage.setItem(KEY, JSON.stringify({ ...plain(), before: before && { ...before, hidden: [...before.hidden], zoomOff: [...before.zoomOff] }, objects: [...mine].map(get) })); storageWorks = true; }
   catch { if (storageWorks && mine.size) say("This browser can't keep your objects between visits. Use Save scene to keep a file."); storageWorks = false; }
 }
 const near = (a, b) => typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) <= 1e-3 + 1e-6 * Math.abs(a)
@@ -78,7 +79,7 @@ function openScene(raw) {
   const before = new Set(mine), map = new Map();
   for (const { object } of objects) map.set(object.id, addToLibrary(object));
   const id = x => typeof x === 'string' ? map.get(x) ?? x : '';
-  const error = apply({ moon: raw.moon.map(id), zoom: [raw.zoom.large, raw.zoom.medium, raw.zoom.small].map(id), hidden: new Set((Array.isArray(raw.hidden) ? raw.hidden : []).map(id)), zoomOff: new Set((Array.isArray(raw.zoom_off) ? raw.zoom_off : []).map(id)) });
+  const error = apply({ moon: raw.moon.map(id), zoom: [raw.zoom.large, raw.zoom.medium, raw.zoom.small, ...(Array.isArray(raw.zoom_more) ? raw.zoom_more : [])].map(id), hidden: new Set((Array.isArray(raw.hidden) ? raw.hidden : []).map(id)), zoomOff: new Set((Array.isArray(raw.zoom_off) ? raw.zoom_off : []).map(id)) });
   if (error) for (const x of [...mine]) if (!before.has(x)) { mine.delete(x); library.delete(x); }
   return error;
 }
@@ -101,12 +102,12 @@ function buildStage() {
 function draw(b) {
   if (b.drawn === model) return;
   b.drawn = model;
-  b.node.replaceChildren(blockSvg(b, b.draw(model)));
+  b.node.replaceChildren(blockSvg(b, b.draw(model), blockHeight(model, b)));
 }
 function describe(b) {
   if (b.id === 'math') return 'The math: real sizes and sizes in the photo. Open as text.';
   if (b.id === 'view') { const c = caption(model, b.index); return `View ${c.number}: ${[c.width, c.see, c.compare, c.zoom].filter(Boolean).join('. ')}. Open larger.`; }
-  const names = model.visible.map(p => p.object.name), z = [model.large, model.medium, model.small].filter(model.shown).map(o => o.name);
+  const names = model.visible.map(p => p.object.name), z = model.all.filter(model.shown).map(o => o.name);
   return `Photo of the Moon with objects drawn on it at true scale, biggest to smallest: ${names.join(', ') || 'none'}. ${z.length ? `At the right${model.panels ? ', where the zoom starts' : ''}: ${z.join(', ')}.` : ''}`;
 }
 function redraw() {
@@ -114,7 +115,7 @@ function redraw() {
   const H = pageHeight(model);
   $('full-row').hidden = !model.panels;
   $('stage').style.aspectRatio = `1920 / ${H}`;
-  for (const b of stageBlocks) { b.node.hidden = !blockShown(model, b); b.node.style.top = blockTop(model, b) / H * 100 + '%'; b.node.style.height = b.h / H * 100 + '%'; }
+  for (const b of stageBlocks) { b.node.hidden = !blockShown(model, b); b.node.style.top = blockTop(model, b) / H * 100 + '%'; b.node.style.height = blockHeight(model, b) / H * 100 + '%'; }
   for (const b of stageBlocks) { b.node.setAttribute('aria-label', describe(b)); if (close.has(b)) draw(b); }
   const no = model.overflow, box = $('notice');
   box.hidden = !no.length;
@@ -172,7 +173,7 @@ function openViewer(i) {
     const lines = [];
     for (const [a, b] of facts) a ? lines.push([a, b]) : lines.at(-1)[1] += ' ' + b;
     body.replaceChildren(
-      h('table', {}, h('thead', {}, h('tr', {}, ...['Object', 'Real width x height', 'Size in the photo'].map(t => h('th', { scope: 'col' }, t)))), h('tbody', {}, rows.map(r => h('tr', {}, h('td', {}, r.name), h('td', {}, r.size), h('td', {}, r.photo))))),
+      h('table', {}, h('thead', {}, h('tr', {}, ...['Object', 'Real width x height', 'Size in the photo', 'Share of the Moon'].map(t => h('th', { scope: 'col' }, t)))), h('tbody', {}, rows.map(r => h('tr', {}, h('td', {}, r.name), h('td', {}, r.size), h('td', {}, r.photo), h('td', {}, r.share))))),
       h('table', {}, h('tbody', {}, lines.map(([a, b]) => h('tr', {}, h('td', {}, a), h('td', {}, b))))), ...notes.map(t => h('p', { className: 'hint' }, t)));
   } else {
     const c = caption(model, i);
@@ -251,12 +252,57 @@ function row(id, role) {
       $('zoom-' + id)?.focus();
     };
   }
-  const label = h('label', { for: pick.id }, [role, sizeText(o)].filter(Boolean).join(' · '), off ? h('span', { className: 'state' }, ' · Hidden') : state.zoomOff.has(id) ? h('span', { className: 'state' }, ' · Moon only') : '', model.overflow.includes(o) ? h('span', { className: 'state' }, " · Doesn't fit at true scale") : '');
-  return h('li', { className: off ? 'off' : '' }, thumb, h('div', {}, label, pick), h('div', { className: 'acts' }, zoomButton, hide));
+  const label = h('label', { for: pick.id }, [role, sizeText(o), `Moon share ${moonShare(o)}`].filter(Boolean).join(' · '), off ? h('span', { className: 'state' }, ' · Hidden') : state.zoomOff.has(id) ? h('span', { className: 'state' }, ' · Moon only') : '', model.overflow.includes(o) ? h('span', { className: 'state' }, " · Doesn't fit at true scale") : '');
+  let take = null;
+  if (inMoon ? state.moon.length > 1 : state.zoom.length > 3) {
+    take = h('button', { className: 'wbtn', 'aria-label': `Take ${o.name} out of the scene` }, 'Take out');
+    take.onclick = () => {
+      const next = copyState(state), list = inMoon ? 'moon' : 'zoom', at = next[list].indexOf(id);
+      next[list].splice(at, 1); next.hidden.delete(id);
+      const error = apply(next);
+      say(error ?? `${o.name} is out. You can add it back below the list.`);
+      if (!error) ($('pick-' + state[list][Math.min(at, state[list].length - 1)]) ?? $('panel-title')).focus();
+    };
+  }
+  return h('li', { className: off ? 'off' : '' }, thumb, h('div', {}, label, pick), h('div', { className: 'acts' }, zoomButton, hide, take));
+}
+/** A list of objects that aren't in the scene, to add one more. */
+function addMore(list, max) {
+  const free = [...library.values()].filter(o => !state.moon.includes(o.id) && !state.zoom.includes(o.id) && (list === 'moon' ? o.kind === 'area' : o.zoomable)).sort((a, b) => longest(b) - longest(a));
+  if (state[list].length >= max || !free.length) return [];
+  const pick = h('select', { id: 'more-' + list }, h('option', { value: '' }, 'Choose an object'), ...free.map(o => h('option', { value: o.id }, `${o.name} (${dim(longest(o))}, Moon share ${moonShare(o)})`)));
+  const label = h('label', { for: pick.id }, list === 'moon' ? 'Add one to the Moon' : 'Add one to the zoom');
+  pick.onchange = () => {
+    const id = pick.value; if (!id) return;
+    const next = copyState(state), wasHidden = !model.panels; next[list].push(id); if (list === 'zoom' && wasHidden) next.zoomOff.add(id);
+    const error = apply(next);
+    if (error) { pick.value = ''; return say(error); }
+    say(model.overflow.some(o => o.id === id) ? `${get(id).name} was added, but it doesn't fit at true scale. Take something out to make room.` : `${get(id).name} was added.`);
+    $('pick-' + id)?.focus();
+  };
+  return [h('div', { className: 'more' }, label, pick)];
+}
+/** Same objects in the same places? */
+const same = (a, b) => [...a.moon].sort().join() === [...b.moon].sort().join() && [...a.zoom].sort().join() === [...b.zoom].sort().join() && !a.hidden.size && !a.zoomOff.size;
+function openPreset(key) {
+  const own = !Object.values(scenes).some(s => same(state, s)) ? copyState(state) : before;
+  const error = apply(copyState(key === 'mine' ? before : scenes[key]));
+  if (error) return say(error);
+  before = key === 'mine' && own === before ? null : own;
+  renderPanel(); save();
+  say(key === 'mine' ? 'Your own scene is back.' : before === own && own ? 'Scene changed. Tap My scene to get yours back.' : 'Scene changed.');
+}
+function showPresets() {
+  for (const b of document.querySelectorAll('[data-scene]')) {
+    const mineToo = b.dataset.scene === 'mine';
+    if (mineToo) b.hidden = !before; else b.setAttribute('aria-pressed', same(state, scenes[b.dataset.scene]));
+  }
 }
 function renderPanel() {
+  showPresets();
+  $('moon-more').replaceChildren(...addMore('moon', MAX_MOON)); $('zoom-more').replaceChildren(...addMore('zoom', MAX_ZOOM));
   $('moon-rows').replaceChildren(...state.moon.map(id => row(id, '')));
-  $('zoom-rows').replaceChildren(...state.zoom.map((id, i) => row(id, ['Large', 'Medium', 'Small'][i])));
+  $('zoom-rows').replaceChildren(...state.zoom.map((id, i) => row(id, model.chain ? '' : ['Large', 'Medium', 'Small'][i])));
   $('all-zoom').textContent = model.panels ? 'Hide the zoom panels' : 'Show the zoom panels';
   $('zoom-warn').replaceChildren(...model.warnings.map(w => h('p', { className: 'msg' }, w)));
   $('sources').replaceChildren(...[...library.values()].map(o => h('div', { className: 'src' }, h('b', {}, o.name),
@@ -264,7 +310,7 @@ function renderPanel() {
     o.sources.length ? '' : h('div', {}, 'No sources were listed.'), o.accuracy_note && h('p', {}, o.accuracy_note))));
   const own = [...mine].map(get);
   $('mine').replaceChildren(...(own.length ? [h('h4', {}, 'Objects you added'), ...own.map(o => {
-    const used = state.moon.includes(o.id) || state.zoom.includes(o.id);
+    const used = [state, before].some(s => s && (s.moon.includes(o.id) || s.zoom.includes(o.id)));
     const b = h('button', { className: 'wbtn', disabled: used, 'aria-label': `Remove ${o.name}` }, used ? 'In use' : 'Remove');
     b.onclick = () => { mine.delete(o.id); library.delete(o.id); renderPanel(); save(); say(`${o.name} was removed.`); };
     return h('div', { className: 'btns', style: 'align-items:center;justify-content:space-between' }, o.name, b);
@@ -310,12 +356,13 @@ function showPreview(o, warnings) {
   const zoomSpots = state.zoom.map(id => h('option', { value: id }, `Moon and zoom panels, in place of ${get(id).name}`));
   const moonSpots = state.moon.map(id => h('option', { value: id }, `Moon only, in place of ${get(id).name}`));
   if (state.moon.length < MAX_MOON) moonSpots.unshift(h('option', { value: '+moon' }, 'Moon only, in the empty spot'));
+  if (o.zoomable && state.zoom.length < MAX_ZOOM) zoomSpots.unshift(h('option', { value: '+zoom' }, 'Moon and zoom panels, as one more object'));
   where.append(...(o.zoomable ? [...zoomSpots, ...moonSpots] : [...moonSpots, ...zoomSpots]));
   // Start on the best spot: zoomable objects take the zoom spot nearest their size, others the Moon spot nearest their size.
   // Built-in objects go first, so a new object doesn't push out one the visitor made.
   const own = [...state.moon, ...state.zoom].filter(id => !BUNDLED.includes(id));
   const gap = id => Math.abs(Math.log(longest(get(id)) / longest(o))) + (own.includes(id) ? 20 : 0);
-  const best = (o.zoomable && zoomSlotFor(o, state.zoom.map(get), own)) || (state.moon.length < MAX_MOON ? '+moon' : [...state.moon].sort((a, b) => gap(a) - gap(b))[0]);
+  const best = (o.zoomable && (model.chain && state.zoom.length < MAX_ZOOM ? '+zoom' : zoomSlotFor(o, state.zoom.map(get), own) ?? [...state.zoom].sort((a, b) => gap(a) - gap(b))[0])) || (state.moon.length < MAX_MOON ? '+moon' : [...state.moon].sort((a, b) => gap(a) - gap(b))[0]);
   const plan = h('p', { className: 'msg' }, o.zoomable ? 'Zoomable: it goes on the Moon and in the zoom panels. You can hide the zoom later and keep it on the Moon.' : 'Moon only: it is big enough to see without the zoom panels.');
   where.append(h('option', { value: '' }, 'Nowhere yet, just keep it'));
   where.value = best;
@@ -325,8 +372,9 @@ function showPreview(o, warnings) {
     const had = new Set(mine), id = addToLibrary(o), spot = where.value;
     const used = state.moon.includes(id) || state.zoom.includes(id);
     let error = null;
-    if (spot === '+moon' && !used) error = apply({ ...copyState(state), moon: [...state.moon, id] });
-    else if (spot && spot !== '+moon' && spot !== id) error = swapIn(spot, id);
+    if (spot === '+zoom' && !used) error = apply({ ...copyState(state), zoom: [...state.zoom, id] });
+    else if (spot === '+moon' && !used) error = apply({ ...copyState(state), moon: [...state.moon, id] });
+    else if (spot && spot[0] !== '+' && spot !== id) error = swapIn(spot, id);
     else { renderPanel(); save(); }
     if (!error && state.zoom.includes(id) && state.zoomOff.has(id)) { // a new zoomable object always arrives with its zoom showing
       const next = copyState(state); model.panels ? next.zoomOff.delete(id) : next.zoomOff.clear(); error = apply(next);
@@ -395,7 +443,7 @@ function wire() {
   for (const t of ['dragover', 'drop']) window.addEventListener(t, e => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
   drop.ondragover = () => drop.classList.add('over'); drop.ondragleave = () => drop.classList.remove('over');
   drop.ondrop = e => { drop.classList.remove('over'); if (e.dataTransfer.files[0]) { e.preventDefault(); takeObject(e.dataTransfer.files[0]); } };
-  $('reset').onclick = () => { apply(copyState(start)); say('Back to the original scene. Objects you added are still in the lists.'); };
+  for (const b of document.querySelectorAll('[data-scene]')) b.onclick = () => openPreset(b.dataset.scene);
   $('save-scene').onclick = () => { download(new Blob([JSON.stringify({ ...plain(), objects: [...state.moon, ...state.zoom].map(get) })], { type: 'application/json' }), 'moon-scale-scene.json'); say('Scene saved as a file.'); };
   $('load-scene').onclick = () => $('scene-file').click();
   $('scene-file').onchange = e => {
@@ -411,15 +459,17 @@ function wire() {
 }
 async function main() {
   const text = async p => { const r = await fetch(p); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.text(); };
-  const [scene, prompt, ...files] = await Promise.all([text('objects/scene-default.json'), text('prompt/object-prompt.txt'), ...BUNDLED.map(id => text(`objects/${id}.json`)), document.fonts.load('bold 20px MoonSans').catch(() => {})]);
+  const [scene, prompt, ...files] = await Promise.all([text('objects/scenes.json'), text('prompt/object-prompt.txt'), ...BUNDLED.map(id => text(`objects/${id}.json`)), document.fonts.load('bold 20px MoonSans').catch(() => {})]);
   BUNDLED.forEach((id, i) => { const r = readObject(files[i]); if (!r.object) throw new Error(`${id}: ${r.errors}`); library.set(id, r.object); });
   $('prompt-text').value = prompt;
-  const s = JSON.parse(scene);
-  start = { moon: s.moon, zoom: [s.zoom.large, s.zoom.medium, s.zoom.small], hidden: new Set(s.hidden), zoomOff: new Set() };
+  scenes = JSON.parse(scene);
+  for (const s of Object.values(scenes)) Object.assign(s, { hidden: new Set(), zoomOff: new Set() });
   wire();
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY)); } catch { /* storage is blocked or damaged: start fresh */ }
-  if (!saved || openScene(saved)) apply(copyState(start));
+  if (!saved || openScene(saved)) apply(copyState(scenes.full));
+  const b = saved?.before, all = x => Array.isArray(x) && x.every(id => library.has(id));
+  if (b && all(b.moon) && all(b.zoom)) { before = { moon: b.moon, zoom: b.zoom, hidden: new Set(b.hidden ?? []), zoomOff: new Set(b.zoomOff ?? []) }; showPresets(); save(); }
   $('open-objects').disabled = false;
 }
 main().catch(e => { console.error(e); const p = $('loading') ?? $('notice'); p.hidden = false; p.textContent = "The scene couldn't load. Check your connection and refresh the page."; });

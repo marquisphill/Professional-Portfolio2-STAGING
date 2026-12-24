@@ -14,7 +14,7 @@ test('projection matches the original Python', () => {
   }
 });
 test('every bundled object reads cleanly', () => {
-  for (const f of readdirSync(new URL('../objects/', import.meta.url))) if (f !== 'scene-default.json') {
+  for (const f of readdirSync(new URL('../objects/', import.meta.url))) if (!f.startsWith('scene')) {
     const r = O.readObject(read(`../objects/${f}`)); assert.deepEqual([f, r.errors, r.warnings], [f, [], []]);
   }
 });
@@ -79,4 +79,35 @@ test('a new zoomable object takes the zoom spot nearest its size', () => {
   const person = O.readObject({ format: 'moon-scale-object', version: 1, name: 'P', kind: 'structure', size_m: { width: .5, depth: .3, height: 1.75 }, top: [{ type: 'rect', x: 0, y: 0, width: .5, height: .3 }], side: [{ type: 'rect', x: 0, y: 0, width: .5, height: 1.75 }] }).object;
   assert.equal(Z.zoomSlotFor(person, [L, M, S]), S.id);
   assert.equal(Z.zoomSlotFor(person, [L, M, S], [S.id]), M.id);
+});
+test('scenes: every built-in scene fits, and the full range always has something big to see', () => {
+  const scenes = JSON.parse(read('../objects/scenes.json'));
+  for (const [name, s] of Object.entries(scenes)) {
+    const r = Z.pickZoomRoles(s.zoom.map(load)); assert.deepEqual([name, r.errors, r.warnings], [name, [], []]);
+    const p = Z.planZoom(r.large, r.medium, r.small, r.list), moon = Z.planMoon(s.moon.map(load), r.large, p.center); assert.deepEqual([name, moon.overflow], [name, []]);
+    assert.ok(Z.firstBoxOnMoon(p).visible); near(G.placeOnMoon([[p.targetX, p.anchorY]], p.normal).px[0][0], Z.LAYOUT.lineX, .01);
+    if (r.list.length === 3) continue;
+    [...p.views, p.finale].forEach((v, i, a) => {
+      if (i) assert.ok(v.pxPerM >= a[i - 1].pxPerM * .9999, `view ${i + 1} zooms out`);
+      const left = v.left ?? -(Z.LAYOUT.lineX - Z.LAYOUT.finale.x) / v.pxPerM;
+      const best = Math.max(...r.list.filter(o => v.kind === 'top' || Z.hasSide(o)).map(o => { const c = p.spots.get(o.id), w = Math.min(left + v.widthM, c + o.size_m.width / 2) - Math.max(left, c - o.size_m.width / 2); return w <= 0 ? 0 : Math.max(w / v.widthM, Math.min(1, (v.kind === 'top' ? o.size_m.depth : o.size_m.height) / v.heightM)); }));
+      assert.ok(best >= .35, `${name} view ${i + 1}: biggest is ${best}`);
+    });
+  }
+  const l = scenes.full.zoom.map(load), p = Z.planZoom(l[0], l.at(-2), l.at(-1), l); // in a row, never overlapping
+  l.slice(1).forEach((o, i, a) => { if (i) assert.ok(p.spots.get(o.id) - o.size_m.width / 2 > p.spots.get(a[i - 1].id) + a[i - 1].size_m.width / 2); });
+});
+test('odd chains hold together', () => {
+  const pick = s => s.split(' ').map(load);
+  for (const l of [pick('new-york-city central-park metlife-stadium apollo-flag'), pick('new-york-city central-park golden-gate-bridge burj-khalifa us-quarter'), pick('lake-okeechobee new-york-city titanic metlife-stadium'), pick('new-york-city dinosaur-asteroid eiffel-tower central-park')]) {
+    const r = Z.pickZoomRoles(l); assert.deepEqual(r.errors, []); const p = Z.planZoom(r.large, r.medium, r.small, r.list); assert.equal(p.views.length, 40);
+    [...p.views, p.finale].forEach((v, i, a) => { assert.ok(Object.values(v).every(x => typeof x !== 'number' || Number.isFinite(x))); if (i) assert.ok(v.pxPerM >= a[i - 1].pxPerM * .9999, `${l.map(o => o.id)} view ${i + 1} zooms out`); });
+    p.views.forEach((v, i) => { const b = Z.nextBox(p, i); if (b) assert.ok(b[0][0] >= Z.LAYOUT.lineX - 889.7 && b[2][0] <= Z.LAYOUT.lineX + 281.3 && b[0][1] >= v.y - 1 && b[2][1] <= v.y + 191, `box ${i + 1}`); });
+  }
+});
+test('share of the Moon', () => {
+  assert.equal(O.moonShare(load('texas')), '1.8%'); assert.equal(O.moonShare(load('kazakhstan')), '7.1%'); assert.match(O.moonShare(load('boeing-747')), /^1 in \d+ billion$/);
+  near(O.footprint(load('basketball')) * 1e6, Math.PI * .119 ** 2, .0005);
+  const plate = O.readObject({ format: 'moon-scale-object', version: 1, name: 'P', kind: 'area', size_m: { width: 1000, depth: 1000, height: 0 }, top: [{ type: 'rect', x: 0, y: 0, width: 1000, height: 1000 }, { type: 'rect', x: 200, y: 200, width: 500, height: 500 }], sources: [{ title: 't' }] }).object;
+  near(plate.area_km2, 1, .01); // a detail on top doesn't count twice
 });

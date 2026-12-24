@@ -79,3 +79,13 @@ Check that each line is true for the view it's on. If S is already big when M fi
 - x 24, y 10540, size 1872 x 326.
 - Left side: camera to surface 6,545 km / 4,067 mi (NASA closest pass); check from Earth's size, about 6,500 km; Moon 3,474 km wide; full disk 1,850 px; the dashed circle's size; "px = pixels in the original photo".
 - Right side: a row for each visible object with its name, real width x height and size in the photo. For an area, height means north to south.
+
+## More than three zoom objects
+
+With four to 24 zoom objects the zoom becomes a chain (`planChain` in `engine/plan.mjs`). Three objects keep everything above unchanged.
+
+- The smallest object's left edge is on the orange line. Each bigger object stands to its left, with a gap of 20% of its longest side. The biggest is the large object on the photo.
+- Views look straight down until the biggest object with a side view fits, then from the ground. Flat objects only show from above, so the turn waits for the smallest flat one. The 40 panels are split between above and ground in proportion to the zoom, so every step is about the same.
+- Neighbours should be no more than about 5 times apart in size. Over 12 times gives a warning. In the built-in full range, the biggest object in every view takes up at least 35% of it. A test checks this.
+- Names go on the biggest objects first and never overlap each other or the orange box.
+- Labels on the photo show each object's share of the Moon's whole surface (`moonShare`). The math box has a row per object and grows to fit.

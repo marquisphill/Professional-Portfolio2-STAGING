@@ -65,10 +65,10 @@ button.block>svg *{pointer-events:auto}
 .rows .state{font-weight:600;color:var(--ink)}
 .rows select{width:100%;min-height:44px;margin-top:2px;padding:4px 8px;font:inherit;color:var(--ink);background:var(--pane-alt);border:1px solid #22402e;border-radius:4px}
 .rows .wbtn{min-width:64px}
-.rows .acts{display:flex;gap:6px;align-self:end}
-#zoom-rows li{grid-template-columns:44px 1fr}
-#zoom-rows .acts{grid-column:2}
-#zoom-rows .acts .wbtn{flex:1}
+.rows .acts{display:flex;flex-wrap:wrap;gap:6px;align-self:end}
+.rows li{grid-template-columns:44px 1fr}
+.rows .acts{grid-column:2}
+.rows .acts .wbtn{flex:1;padding:6px 8px;white-space:nowrap}
 .rows li.off .thumb{opacity:.3}
 .step{margin-top:12px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -102,6 +102,13 @@ dialog[open]{display:flex;flex-direction:column}
 .vplay input:focus-visible+span{outline:3px solid #ffd84d;outline-offset:2px}
 #full-row{display:flex;justify-content:center;padding:10px 14px;background:#080a0f}
 #full-row[hidden]{display:none}
+main>.scenes{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:0 14px 12px;background:#080a0f;color:#e6f2ea;font-size:14px}
+.scenes .wbtn[aria-pressed=true]{border:2px solid #3ddc84;font-weight:700}
+.scenes .wbtn[aria-pressed=true]::before{content:"\2713"}
+.scenes .wbtn[hidden]{display:none}
+.more{border-top:1px solid var(--pane-line);padding-top:8px}
+.more label{font-size:13px;font-weight:600;display:block}
+.more select{width:100%;min-height:44px;margin-top:4px;padding:4px 8px;font:inherit;color:var(--ink);background:var(--pane-alt);border:1px solid #22402e;border-radius:4px}
 html.playing{overflow:hidden}
 #player{position:fixed;inset:0;z-index:60;width:100%;height:100%;display:flex;flex-direction:column;background:#000;color:#fff}
 #player[hidden]{display:none}

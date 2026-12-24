@@ -1,5 +1,5 @@
 // Full-screen zoom: starts on the whole Moon and glides through all 41 views in one frame that never changes size.
-import { makeCamera, moonLayers, frameOnMoon, drawFrame, frameCaption, el } from './render.js?v=0ac558e7';
+import { makeCamera, moonLayers, frameOnMoon, drawFrame, frameCaption, el } from './render.js?v=a889f794';
 
 const $ = id => document.getElementById(id);
 const HOLD = 900; // ms on the whole Moon before the zoom starts
@@ -51,10 +51,10 @@ function run(d) {
   buttons();
 }
 function go() { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(tick); }
-/** Between views 23 and 24 the camera turns from above to the ground. Never stop halfway: the two would show at once. */
+/** At one point the camera turns from above to the ground. Never stop halfway: the two would show at once. */
 function settle() {
-  const turn = cam && model.plan.mode === 'turn' ? pos - cam.start - 22 : 0;
-  if (turn > 0 && turn < 1) { pos = cam.start + 22 + Math.round(turn); draw(); }
+  const turn = cam && model.plan.mode === 'turn' ? pos - cam.start - (model.plan.tops - 1) : 0;
+  if (turn > 0 && turn < 1) { pos = cam.start + model.plan.tops - 1 + Math.round(turn); draw(); }
 }
 function tick(now) {
   const dt = Math.min(250, Math.max(0, now - last)); last = now;

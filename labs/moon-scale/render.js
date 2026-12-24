@@ -1,8 +1,8 @@
 // Draws a scene as SVG. No page logic here. Positions and scale come from engine/plan.mjs.
 // Object files come from strangers, so their text only ever goes in through textContent.
-import { LAYOUT, longest, pickZoomRoles, planZoom, planMoon, nextBox, firstBoxOnMoon } from './engine/plan.mjs?v=0ac558e7';
-import { placeOnMoon, bbox } from './engine/geometry.mjs?v=0ac558e7';
-import { extent } from './engine/object-format.mjs?v=0ac558e7';
+import { LAYOUT, longest, hasSide, pickZoomRoles, planZoom, planMoon, nextBox, firstBoxOnMoon } from './engine/plan.mjs?v=a889f794';
+import { placeOnMoon, bbox } from './engine/geometry.mjs?v=a889f794';
+import { extent, moonShare } from './engine/object-format.mjs?v=a889f794';
 
 const NS = 'http://www.w3.org/2000/svg';
 const OR = '#ffb833', BLUE = '#8cd9ff', WH = '#ffffff', SOFT = '#ebebeb', ZOOM = '#bfcce0', DIM = '#cccccc';
@@ -12,14 +12,16 @@ export const PANEL_X = TX - P.lineFrac * P.width;
 
 /* ---------- wording kept from the original image for the bundled objects ---------- */
 const SHORT = { 'new-york-city': 'NYC', 'metlife-stadium': 'stadium', 'apollo-flag': 'flag' };
+const THE_ONES = ['golden-gate-bridge', 'blue-whale', 'dinosaur-asteroid', 'burj-khalifa', 'eiffel-tower', 'titanic', 'saturn-v', 'boeing-747', 't-rex', 'lunar-module', 'giraffe', 'astronaut', 'cat', 'basketball', 'bank-card', 'us-quarter'];
+const LOWER = ['blue-whale', 'dinosaur-asteroid', 'giraffe', 'astronaut', 'cat', 'basketball', 'bank-card'];
 const MATH = { 'hawaii-big-island': ['Hawaii (Big Island)'], 'metlife-stadium': ['Stadium (MetLife)'], 'apollo-flag': ['Apollo flag', '5 x 3 ft, 8 ft pole'] };
 const SPOTS = { 'hawaii-big-island': [1375, 665], 'lake-okeechobee': [1462, 575], 'new-york-city': [1610, 485] };
 const INSIDE = { texas: [46, 15, 25], portugal: [28, 0, 12], sicily: [26, 0, 12] };
 const CLOTH = { 'apollo-flag': 1.524 }; // the flag's own width, without its pole
 const DEFAULT_ZOOM = 'new-york-city,metlife-stadium,apollo-flag';
-const THE = { 'metlife-stadium': 'the stadium', 'apollo-flag': 'the flag', 'golden-gate-bridge': 'the Golden Gate Bridge', 'blue-whale': 'the blue whale' };
+const THE = { 'metlife-stadium': 'the stadium', 'apollo-flag': 'the flag' };
 const short = o => SHORT[o.id] ?? o.name;
-const inWords = o => THE[o.id] ?? o.name; // for the middle of a sentence
+const inWords = o => THE[o.id] ?? (THE_ONES.includes(o.id) ? 'the ' + (LOWER.includes(o.id) ? o.name.toLowerCase() : o.name) : o.name); // for the middle of a sentence
 
 /* ---------- small helpers ---------- */
 export function el(tag, attrs = {}, ...kids) {
@@ -161,19 +163,19 @@ function moonShape(o, normal, at, sw, alpha) {
 }
 
 /* ---------- the plan for a scene ---------- */
-/** scene: { moon: [objects], zoom: [three objects], hidden: Set of ids in the order they were hidden,
+/** scene: { moon: [objects], zoom: [three or more objects], hidden: Set of ids in the order they were hidden,
     zoomOff: Set of zoom ids that stay on the Moon but leave the panels } */
 export function buildModel({ moon, zoom, hidden, zoomOff = new Set() }) {
-  const { large, medium, small, warnings } = pickZoomRoles(zoom), plan = planZoom(large, medium, small);
+  const { large, medium, small, list: all, warnings } = pickZoomRoles(zoom), plan = planZoom(large, medium, small, all);
   // Hidden objects keep their place. They only give it up, in the order they were hidden, when something can't fit.
   let list = [...moon], r = planMoon(list, large, plan.center);
   for (const id of hidden) if (r.overflow.some(o => !hidden.has(o.id)) && list.some(o => o.id === id)) { list = list.filter(o => o.id !== id); r = planMoon(list, large, plan.center); }
   const shown = o => !hidden.has(o.id);
   const pts = extent(large.top).map(([x, y]) => [x / 1000, y / 1000]), onMoon = placeOnMoon(pts, plan.normal), box = bbox(onMoon.px);
   const largeFits = onMoon.visible && box.y1 <= 1215 && box.x0 >= 40;
-  return { large, medium, small, plan, warnings, shown, zoomed: o => shown(o) && !zoomOff.has(o.id), panels: !zoom.every(o => zoomOff.has(o.id)), placed: r.placed, visible: r.placed.filter(p => shown(p.object)),
+  return { large, medium, small, all, chain: all.length > 3, plan, warnings, shown, zoomed: o => shown(o) && !zoomOff.has(o.id), panels: !zoom.every(o => zoomOff.has(o.id)), placed: r.placed, visible: r.placed.filter(p => shown(p.object)),
     overflow: [...r.overflow, ...(largeFits ? [] : [large])].filter(shown), largeFits, largeBox: box,
-    original: [large, medium, small].map(o => o.id).join() === DEFAULT_ZOOM };
+    original: all.map(o => o.id).join() === DEFAULT_ZOOM };
 }
 
 /* ---------- label placement ---------- */
@@ -210,7 +212,7 @@ export function drawPhoto(m, moonSrc) {
   }
   const photoW = o => o.size_m.width / 1000 * plan.photoPxPerKm;
   if (m.shown(m.large) && m.largeFits) svg.push(moonShape(m.large, plan.normal, [0, 0], .3, .7).node);
-  for (const [o, x] of [[m.medium, plan.mediumX], [m.small, plan.targetX + m.small.size_m.width / 2000]])
+  for (const [o, x] of m.chain ? m.all.slice(1).map(o => [o, plan.targetX + plan.spots.get(o.id) / 1000]) : [[m.medium, plan.mediumX], [m.small, plan.targetX + m.small.size_m.width / 2000]])
     if (m.shown(o) && photoW(o) >= .5) svg.push(moonShape(o, plan.normal, [x, plan.anchorY], .3, .7).node);
 
   const circle = dashedCircle(m);
@@ -223,15 +225,15 @@ export function drawPhoto(m, moonSrc) {
   const labels = [], leads = [], later = [], put = (...n) => svg.push(...n);
   for (const p of m.visible) boxes.push({ id: p.object.id, ...p.box });
   if (m.shown(m.large) && m.largeFits) boxes.push({ id: m.large.id, ...m.largeBox });
-  const pair = [m.medium, m.small].filter(m.shown);
+  const pair = m.all.slice(1).filter(m.shown);
   if (pair.length) {
-    const names = pair.map(o => (o.id in SHORT ? short(o) : o.name).toUpperCase());
+    const names = pair.length > 2 ? [`${pair.length} MORE OBJECTS`] : pair.map(o => (o.id in SHORT ? short(o) : o.name).toUpperCase());
     const rows = [];
     for (const t of names.join(' + ').split(' ')) { const last = rows.at(-1); if (last && textWidth(`${last} ${t}`, 24) <= 250) rows[rows.length - 1] = `${last} ${t}`; else rows.push(t); }
     const size = Math.min(...rows.map(s => fitSize(s, 270, 24, 8))), w = Math.max(...rows.map(s => textWidth(s, size)), 100);
     const x = Math.min(1745, 1905 - w / 2), y = 690, start = [TX + 4, placeOnMoon([[plan.targetX, plan.anchorY]], plan.normal).px[0][1] - 3];
     rows.forEach((s, i) => put(text(s, x, y - (rows.length - 1 - i) * 28, size, OR, 'middle')));
-    const tiny = pair.every(o => photoW(o) <= 3), note = tiny ? 'here, too small to see' : 'here';
+    const tiny = pair.every(o => photoW(o) <= 3), note = m.chain ? 'in a row here' : tiny ? 'here, too small to see' : 'here';
     put(text(note, x, y + 26, 18, '#f2f2f2', 'middle'), line([[x - 10, y + 34], start], 1.8, WH, .9));
     labels.push({ x0: x - Math.max(w, textWidth(note, 18)) / 2, x1: x + Math.max(w, textWidth(note, 18)) / 2, y0: y - 20 - (rows.length - 1) * 28, y1: y + 31 });
     leads.push([[x - 10, y + 34], start]);
@@ -243,7 +245,9 @@ export function drawPhoto(m, moonSrc) {
     if (preset || (size >= 25 && bw >= 60)) {
       const [sz, dx, dy] = preset ?? [size, 0, size * .4], w = unit * sz;
       put(text(s, cx + dx, cy + dy, sz, WH, 'middle'));
-      labels.push({ x0: cx + dx - w / 2, x1: cx + dx + w / 2, y0: cy + dy - sz * .8, y1: cy + dy + 5 });
+      const zs = Math.max(15, sz * .5), share = m.chain && [`${moonShare(o)} of the Moon`, moonShare(o)].find(t => textWidth(t, zs) < Math.max(bw * .8, w)); // how much of the Moon it covers
+      if (share) put(text(share, cx + dx, cy + dy + zs * 1.35, zs, WH, 'middle'));
+      labels.push({ x0: cx + dx - w / 2, x1: cx + dx + w / 2, y0: cy + dy - sz * .8, y1: cy + dy + (share ? zs * 1.6 : 5) });
     } else later.push({ o, box: p.box });
   }
   if (m.shown(m.large) && m.largeFits) later.push({ o: m.large, box: m.largeBox });
@@ -251,7 +255,7 @@ export function drawPhoto(m, moonSrc) {
     const L = [...labels], D = [...leads], out = [];
     let total = 0;
     for (const { o, box } of order) {
-      const s = o.name.toUpperCase(), sub = box.width < 1.5 && box.height < 1.5 ? 'too small to see' : o.id === 'new-york-city' ? 'five boroughs' : o.subtitle;
+      const s = o.name.toUpperCase(), sub = box.width < 1.5 && box.height < 1.5 ? 'too small to see' : m.chain ? `${moonShare(o)} of the Moon` : o.id === 'new-york-city' ? 'five boroughs' : o.subtitle;
       const w = Math.max(textWidth(s, 24), textWidth(sub, 18)), tip = [(box.x0 + box.x1) / 2, box.y0 - 5];
       let best = null;
       const spots = SPOTS[o.id] ? [SPOTS[o.id]] : [];
@@ -307,6 +311,12 @@ function scaleBar(x, y, k) { // k = units per metre
 function drawScene(m, v, win) {
   const { plan } = m, k = v.pxPerM, sideView = v.kind === 'side', tx = v.x ?? TX, ground = v.originY ?? v.y + v.top * k, g = [];
   const M = m.medium.size_m, S = m.small.size_m;
+  if (m.chain) {
+    g.push(rect(win[0], win[1], win[2] - win[0], win[3] - win[1], { fill: sideView ? '#030305' : '#333336' }));
+    if (sideView) g.push(rect(win[0], ground, win[2] - win[0], win[3] - ground, { fill: '#5c5c5e' }));
+    for (const { o, x, y } of inRow(m, v, win)) g.push(drawShapes(sideView ? o.side : o.top, { ox: x, oy: y, k, win, recolor: o === m.large && o.kind === 'area' ? f => f === o.color ? '#adbfdb' : f : null }));
+    return { nodes: g, ground };
+  }
   if (sideView) {
     g.push(rect(win[0], win[1], win[2] - win[0], win[3] - win[1], { fill: '#030305' }), rect(win[0], ground, win[2] - win[0], win[3] - ground, { fill: '#5c5c5e' }));
     if (m.zoomed(m.medium)) g.push(drawShapes(m.medium.side, { ox: tx - (plan.gapMS + M.width / 2) * k, oy: ground, k, win }));
@@ -320,6 +330,44 @@ function drawScene(m, v, win) {
   }
   return { nodes: g, ground };
 }
+/** The objects of a chain that show in a view, biggest first. x, y = where the object's 0,0 lands. box = the whole object, seen = the part in the window. */
+function inRow(m, v, win) {
+  const k = v.pxPerM, tx = v.x ?? TX, ground = v.originY ?? v.y + v.top * k, sideView = v.kind === 'side', out = [];
+  for (const o of m.all) {
+    if (!m.zoomed(o) || (sideView && !hasSide(o))) continue;
+    const x = tx + m.plan.spots.get(o.id) * k, y = o === m.large && !sideView ? ground + m.plan.anchorY * 1000 * k : ground;
+    const e = sizeBox(o, sideView), box = { x0: x + e.x0 * k, x1: x + e.x1 * k, y0: y - e.y1 * k, y1: y - e.y0 * k };
+    const seen = (!sideView && o === m.large && largeInView(m, v, win)) || { x0: Math.max(box.x0, win[0]), x1: Math.min(box.x1, win[2]), y0: Math.max(box.y0, win[1]), y1: Math.min(box.y1, win[3]) };
+    if (seen.x1 <= seen.x0 || seen.y1 <= seen.y0) continue;
+    const w = (seen.x1 - seen.x0) / (win[2] - win[0]), h = (seen.y1 - seen.y0) / (win[3] - win[1]);
+    out.push({ o, x, y, box, seen, w, h, shows: (seen.x1 - seen.x0) / (box.x1 - box.x0), big: Math.max(seen.x1 - seen.x0, seen.y1 - seen.y0), whole: box.x0 >= win[0] - .5 && box.x1 <= win[2] + .5 && box.y0 >= win[1] - .5 && box.y1 <= win[3] + .5 });
+  }
+  return out;
+}
+const sizeBoxes = new WeakMap();
+function sizeBox(o, sideView) {
+  if (!sizeBoxes.has(o)) sizeBoxes.set(o, {});
+  return sizeBoxes.get(o)[sideView] ??= bbox(extent(sideView ? o.side : o.top));
+}
+/** Names for a chain, biggest object first, clear of each other and of the orange box. */
+function rowNames(m, v, win, q, taken, sizes) {
+  const out = [], edges = q ? q.map((p, i) => [p, q[(i + 1) % 4]]) : [];
+  for (const { o, seen, box, big, shows } of inRow(m, v, win)) {
+    if (big < sizes[0] * .9 || shows < .25) continue; // too small, or nearly gone off the side
+    const s = short(o), mid = (seen.x0 + seen.x1) / 2, room = seen.x1 - seen.x0, cands = [];
+    for (const z of sizes) {
+      const w = textWidth(s, z), put = (x, y) => cands.push({ s, x: Math.min(win[2] - w - 6, Math.max(win[0] + 6, x)), y, size: z });
+      if (box.y0 - 7 - z > win[1]) put(mid - w / 2, box.y0 - 7); // above it
+      if (room > w + 12) for (const f of [.5, .3, .7]) for (const x of [mid - w / 2, seen.x0 + 8, seen.x1 - w - 8]) put(x, Math.max(win[1] + z + 6, seen.y0 + (seen.y1 - seen.y0) * f + z * .35)); // on it
+      if (v.kind === 'top' && box.y1 + z + 6 < win[3]) put(mid - w / 2, box.y1 + z + 2);
+      if (room > w * .6) for (const f of [.4, .15, .75]) put(mid - w / 2, Math.max(win[1] + z + 6, seen.y0 + (seen.y1 - seen.y0) * f));
+    }
+    const c = cands.find(c => { const b = textBox(s, c.x, c.y, c.size); return !taken.some(t => hit(b, t)) && !edges.some(e => segHitsBox(e, b, 2)); });
+    if (c) { taken.push(textBox(s, c.x, c.y, c.size)); out.push(text(s, c.x, c.y, r2(c.size))); }
+  }
+  return out;
+}
+
 /** The part of the large object that shows in a top view, as a box, or null. */
 function largeInView(m, v, win) {
   const k = v.pxPerM, ox = (v.x ?? TX) - m.plan.targetX * 1000 * k, oy = (v.originY ?? v.y + v.top * k) + m.plan.anchorY * 1000 * k;
@@ -341,6 +389,15 @@ export function caption(m, i) {
   const { plan } = m;
   if (i === 40) return { number: 41, width: width(plan.finale.widthM) + ' across', see: m.original ? (m.zoomed(m.small) ? 'The flag' : '') : m.zoomed(m.small) ? inWords(m.small)[0].toUpperCase() + inWords(m.small).slice(1) : '', compare: '', zoom: zoomText(plan.finale.zoom) };
   const v = plan.views[i], k = v.pxPerM, [L, M, S] = [m.large, m.medium, m.small], isTop = v.kind === 'top';
+  if (m.chain) {
+    const win = [PANEL_X, v.y, PANEL_X + P.width, v.y + P.height], row = inRow(m, v, win), turned = !isTop && plan.views[i - 1]?.kind === 'top';
+    const most = list => list.reduce((a, r) => !a || Math.max(r.w, r.h) > Math.max(a.w, a.h) ? r : a, null);
+    const whole = most(row.filter(r => r.whole)), part = most(row.filter(r => !r.whole && r.shows > .25)), all = whole && (Math.max(whole.w, whole.h) >= .3 || !part) ? whole : null, hero = all ?? part;
+    const see = !hero ? isTop ? 'Looking straight down' : 'Looking from the ground' : all ? `All of ${inWords(all.o)}` : `Right beside ${inWords(part.o)}`;
+    const pct = hero && Math.max(hero.w, hero.h) * 100;
+    return { number: i + 1, width: width(v.widthM) + ' across', see: turned ? 'Now seen from the ground' : see, zoom: zoomText(v.zoom),
+      compare: !hero ? '' : pct >= 99 ? `${short(hero.o)} fills the view` : `${short(hero.o)}: ${Math.max(1, Math.round(pct))}% of the view ${hero.h >= hero.w ? 'height' : 'width'}` };
+  }
   const firstSide = !isTop && plan.views[i - 1]?.kind === 'top';
   const mw = Math.max(M.size_m.width, isTop ? M.size_m.depth : M.size_m.height) * k, sw = Math.max(S.size_m.width, isTop ? S.size_m.depth : S.size_m.height) * k;
   let see;
@@ -395,7 +452,8 @@ export function drawPanel(m, i, { bare = false } = {}) {
     rows.forEach((t, j) => { const c = { s: t, x: near, y: ty + 7 + (j - (rows.length - 1) / 2) * sz * 1.15, size: sz }; taken.push(textBox(c.s, c.x, c.y, c.size)); say(c); });
   };
 
-  if (isTop) {
+  if (m.chain) inner.push(...rowNames(m, v, win, q, taken, [22, 18, 15]));
+  else if (isTop) {
     const mw = M.width * k, sBig = Math.max(S.width, S.depth) * k, showS = m.zoomed(m.small) && (atTurn || (plan.mode === 'top' && mw >= 200) || (plan.mode === 'top' && !m.zoomed(m.medium) && sBig >= 3));
     if (showS && sBig < 14) inner.push(ring(atTurn && sBig < 3 ? TX : TX + sw / 2, mid, 8, OR));
     if (showS && sw < 110) { if (atTurn && sBig < 14) nameRight(m.small, 20, mid, null, TX + 18); else nameRight(m.small, 20, mid, TX + Math.max(sw + 5, 12), TX + Math.max(sw, 14) + 28); }
@@ -455,6 +513,14 @@ export function drawFinale(m) {
   const wx = TX - plan.gapMS * k, sw = S.width * k, sh = (sideView ? S.height : S.depth) * k, mh = (sideView ? M.height : M.depth) * k;
   const base = sideView ? ground : ground + sh / 2, top = base - sh, mTop = sideView ? ground - mh : ground - mh / 2, sShown = m.zoomed(m.small), mShown = m.zoomed(m.medium);
   g.push(line([[TX, F.y], [TX, Math.max(F.y, top)]], 1.6, OR, .55));
+  if (m.chain) {
+    const s = dim(S.width), w = textWidth(s, 24), box = [F.x, F.y, F.x + F.width, F.y + F.height];
+    if (sShown) g.push(line([[TX, top - 10], [TX + sw, top - 10]]), line([[TX, top - 16], [TX, top - 4]]), line([[TX + sw, top - 16], [TX + sw, top - 4]]), text(s, Math.min(TX + sw / 2, F.x + F.width - 10 - w / 2), top - 20, 24, WH, 'middle'));
+    const b = scaleBar(F.x + 12, F.y + F.height - 14, k), taken = [b.box, { x0: F.x, x1: F.x + 60 + Math.max(textWidth(c.width, 34), textWidth(c.see, 26), textWidth(c.zoom, 22)), y0: F.y, y1: F.y + 215 }];
+    if (sShown) taken.push({ x0: TX, x1: TX + sw, y0: top - 46, y1: top });
+    g.push(...rowNames(m, v, box, null, taken, [28, 22]), text('41', F.x + 40, F.y + 80, 64, OR), text(c.width, F.x + 40, F.y + 128, 34), text(c.see, F.x + 40, F.y + 166, 26, SOFT), text(c.zoom, F.x + 40, F.y + (c.see ? 200 : 166), 22, ZOOM), b.node);
+    return [el('svg', { x: F.x, y: F.y, width: F.width, height: F.height, viewBox: `${F.x} ${F.y} ${F.width} ${F.height}`, overflow: 'hidden' }, g), rect(F.x, F.y, F.width, F.height, { fill: 'none', stroke: WH, 'stroke-width': 2.5 })];
+  }
   if (mShown) {
     const s = m.medium.id === 'metlife-stadium' && sideView ? 'stadium wall' : short(m.medium), y = Math.min(F.y + F.height - 80, Math.max(F.y + 44, mTop > F.y + 60 ? mTop - 14 : mTop + 40));
     const x = Math.max(F.x + 20, wx - M.width * k + (mTop > F.y + 60 ? 0 : 14)), size = fitSize(s, Math.max(120, wx - x - 16), 28, 16);
@@ -492,29 +558,30 @@ export function mathRows(m) {
     return MATH[o.id]?.[1] ?? both + (s.height ? `, ${dim(s.height)} tall` : '');
   };
   const tiny = v => v >= 1 ? r1(v) : commas(+v.toPrecision(1));
-  const px = (w, h) => Math.max(w, h) >= 10 ? `${Math.round(w)} x ${Math.round(h)} px` : Math.max(w, h) >= 1 ? `${tiny(w)} x ${tiny(h)} px` : `about ${+w.toPrecision(1) < 1e-4 ? w.toExponential(0) : commas(+w.toPrecision(1))} px`;
-  const row = (o, photo, color) => ({ name: MATH[o.id]?.[0] ?? o.name, size: size(o), photo, color, object: o });
+  const px = (w, h) => Math.max(w, h) >= 10 ? `${Math.round(w)} x ${Math.round(h)} px` : Math.max(w, h) >= 1 ? `${tiny(w)} x ${tiny(h)} px` : +w.toPrecision(1) < 1e-4 ? 'under 0.0001 px' : `about ${commas(+w.toPrecision(1))} px`;
+  const row = (o, photo, color) => ({ name: MATH[o.id]?.[0] ?? o.name, size: size(o), photo, share: moonShare(o), color, object: o });
   const rows = m.overflow.filter(o => o !== m.large).map(o => row(o, "doesn't fit at true scale", readable(o.color)));
   for (const p of m.visible) rows.push(row(p.object, px(p.box.width, p.box.height), readable(p.object.color)));
   rows.sort((a, b) => longest(b.object) - longest(a.object));
   if (m.shown(m.large)) rows.push(row(m.large, m.largeFits ? px(m.largeBox.width, m.largeBox.height) : "doesn't fit at true scale", readable(m.large.color)));
-  for (const o of [m.medium, m.small]) if (m.shown(o)) { const w = o.size_m.width / 1000 * m.plan.photoPxPerKm; rows.push(row(o, px(w, o.size_m.depth / 1000 * m.plan.photoPxPerKm), WH)); }
+  for (const o of m.all.slice(1)) if (m.shown(o)) { const w = o.size_m.width / 1000 * m.plan.photoPxPerKm; rows.push(row(o, px(w, o.size_m.depth / 1000 * m.plan.photoPxPerKm), WH)); }
   return rows;
 }
 export function mathFacts(m) {
   const c = dashedCircle(m), facts = [['Camera to surface', '6,545 km / 4,067 mi'], ['', '(NASA closest pass)'], ["Check: Earth's size", 'gives about 6,500 km'], ['Moon', '3,474 km wide'], ['Full disk', '1,850 px']];
   if (c) facts.push(['Blue dashed circle', `same area as ${c.object.name},`, BLUE], ['', `${commas(Math.round(c.widthKm))} km wide`, BLUE]);
-  const notes = ['px = pixels in the original photo'];
+  const notes = ['px = pixels in the original photo', "Share = part of the Moon's whole surface it covers"];
   if (m.visible.some(p => p.object.id === 'lake-okeechobee')) notes.push('Lake Okeechobee: open water plus the marsh inside its dike');
   return { facts, notes };
 }
+const mathHeight = m => Math.max(LG.height, 90 + 31 * mathRows(m).length);
 export function drawMath(m) {
-  const y0 = LG.y, g = [rect(LG.x, y0, LG.width, LG.height, { fill: '#0d0f1a', stroke: WH, 'stroke-opacity': .6, 'stroke-width': 1.5 }), text('THE MATH', 44, y0 + 36, 24)];
+  const y0 = LG.y, g = [rect(LG.x, y0, LG.width, mathHeight(m), { fill: '#0d0f1a', stroke: WH, 'stroke-opacity': .6, 'stroke-width': 1.5 }), text('THE MATH', 44, y0 + 36, 24)];
   const { facts, notes } = mathFacts(m);
   facts.forEach(([a, b, col = WH], i) => g.push(text(a, 44, y0 + 72 + i * 31, 19, col), text(b, 290, y0 + 72 + i * 31, r2(fitSize(b, 450, 19)), col)));
   notes.forEach((s, i) => g.push(text(s, 44, y0 + 288 + i * 24, 17, DIM)));
-  g.push(text('Real width x height', 1080, y0 + 36, 18, DIM), text('Size in the photo', 1400, y0 + 36, 18, DIM));
-  mathRows(m).forEach((r, i) => { const y = y0 + 69 + i * 31; g.push(text(r.name, 760, y, r2(fitSize(r.name, 305, 19)), r.color), text(r.size, 1080, y, r2(fitSize(r.size, 305, 19)), r.color), text(r.photo, 1400, y, 19, r.color)); });
+  g.push(text('Real width x height', 1080, y0 + 36, 18, DIM), text('Size in the photo', 1400, y0 + 36, 18, DIM), text('Share of the Moon', 1655, y0 + 36, 18, DIM));
+  mathRows(m).forEach((r, i) => { const y = y0 + 69 + i * 31; g.push(text(r.name, 760, y, r2(fitSize(r.name, 305, 19)), r.color), text(r.size, 1080, y, r2(fitSize(r.size, 305, 19)), r.color), text(r.photo, 1400, y, r2(fitSize(r.photo, 240, 19)), r.color), text(r.share, 1655, y, r2(fitSize(r.share, 230, 19)), r.color)); });
   return g;
 }
 
@@ -526,10 +593,12 @@ export function blocks(moonSrc) {
   list.push({ id: 'view', index: 40, y: F.y - 2, h: F.height + 4, draw: drawFinale }, { id: 'math', y: LG.y - 2, h: LG.height + 4, draw: drawMath });
   return list;
 }
-export const blockSvg = (b, kids) => el('svg', { viewBox: `0 ${b.y} 1920 ${b.h}`, 'aria-hidden': 'true', focusable: 'false' }, kids);
+/** The math box grows with the number of objects. */
+export const blockHeight = (m, b) => b.id === 'math' ? mathHeight(m) + 4 : b.h;
+export const blockSvg = (b, kids, h = b.h) => el('svg', { viewBox: `0 ${b.y} 1920 ${h}`, 'aria-hidden': 'true', focusable: 'false' }, kids);
 /** Without the zoom panels, the math box moves up under the photo. */
 const MATH_UP = 1300;
-export const pageHeight = m => m.panels ? LAYOUT.height : MATH_UP + LG.height + 20;
+export const pageHeight = m => (m.panels ? LG.y : MATH_UP) + mathHeight(m) + 19;
 export const blockTop = (m, b) => b.id === 'math' && !m.panels ? MATH_UP - 2 : b.y;
 export const blockShown = (m, b) => b.id !== 'view' || m.panels;
 /** The whole image as one SVG, for downloads. */
@@ -552,6 +621,7 @@ export function moonLayers(m) {
   const { plan } = m, shapes = el('g', { 'pointer-events': 'none' });
   for (const p of m.visible) { const big = m.placed.indexOf(p) < 2; shapes.append(moonShape(p.object, p.normal, [0, 0], big ? 2 : 1.2, big ? .45 : .7).node); }
   if (m.shown(m.large) && m.largeFits) shapes.append(moonShape(m.large, plan.normal, [0, 0], 1, .7).node);
+  if (m.chain) for (const o of m.all.slice(1)) if (m.shown(o) && o.size_m.width / 1000 * plan.photoPxPerKm >= .5) shapes.append(moonShape(o, plan.normal, [plan.targetX + plan.spots.get(o.id) / 1000, plan.anchorY], 1, .7).node);
   for (const n of shapes.querySelectorAll('path')) n.setAttribute('vector-effect', 'non-scaling-stroke');
   // Everything drawPhoto adds as writing or a pointer line: names, notes and leads.
   const names = el('g', {}, drawPhoto({ ...m, panels: false }, '').filter(n => n.tagName === 'text' || (n.tagName === 'path' && n.getAttribute('fill') === 'none')));
@@ -600,6 +670,24 @@ export function drawFrame(m, { v, kind, op }, W, H) {
   const mh = (isTop ? M.depth : M.height) * k, sh = (isTop ? S.depth : S.height) * k, mTop = isTop ? ground - mh / 2 : ground - mh, sTop = isTop ? ground - sh / 2 : ground - sh;
   const say = (s, x, y, o = 1, max = W - 24) => { const z = fitSize(s, max, fs, 9), w = textWidth(s, z), t = text(s, clamp(x, w / 2 + 12, Math.max(w / 2 + 12, W - w / 2 - 12)), y, r2(z), WH, 'middle'); if (o < 1) t.setAttribute('opacity', r2(o)); g.append(t); };
   g.append(line([[tx, 0], [tx, Math.max(0, m.zoomed(m.small) ? sTop : ground)]], 1.6, OR, .55));
+  if (m.chain) {
+    // Small names first: they sit lowest. A bigger object's name slides up when it would touch one.
+    const low = [], roof = (H < 460 ? 114 : 128) + fs;
+    for (const { o, box, seen, big, shows } of inRow(m, v, win).reverse()) {
+      const s = short(o), z = fitSize(s, W * .5, fs, 9), w = textWidth(s, z), vis = seen.x1 - seen.x0, cut = box.x0 < 0 ? clamp((vis - w * .7) / (w * .5)) : 1;
+      const o1 = clamp((big - .035 * W) / (.03 * W)) * cut * clamp((shows - .2) / .12);
+      if (!o1) continue;
+      const x = clamp((seen.x0 + seen.x1) / 2, w / 2 + 12, W - w / 2 - 12);
+      let y = Math.max(roof, box.y0 - 12);
+      if (isTop && box.y0 < roof) y = Math.max(roof, mix(seen.y0, seen.y1, .3));
+      for (const t of low) { const touch = Math.min(x + w / 2, t.x1) - Math.max(x - w / 2, t.x0) + 14; if (touch > 0 && y > t.y - z * 1.25) y = mix(y, t.y - z * 1.25, clamp(touch / 28)); }
+      if (y < fs + 6) continue;
+      low.push({ x0: x - w / 2, x1: x + w / 2, y });
+      say(s, x, y, o1, W * .5);
+    }
+    g.append(scaleBar(16, H - 14, k).node);
+    return g;
+  }
   const lb = isTop && m.zoomed(m.large) && largeInView(m, v, win);
   if (lb) {
     const s = short(m.large), w = textWidth(s, fs), vis = lb.x1 - lb.x0, inside = clamp((Math.min(lb.y1 - lb.y0, vis / 2) - 2 * fs) / (4 * fs));

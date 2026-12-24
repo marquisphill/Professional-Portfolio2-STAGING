@@ -19,10 +19,12 @@ One JSON file per object. `engine/object-format.mjs` is the authority, and `prom
 
 Shapes: `geo_polygon` (top view only, longitude/latitude), `polygon`, `rect`, `ellipse`, `star`, `line`. `min_px_per_m` hides fine detail until the view is close enough.
 
-Limits: 400 KB, 600 shapes, 20,000 points, 1 cm to 2,600 km.
+Limits: 400 KB, 600 shapes, 20,000 points, 1 cm to 3,000 km.
 
 `readObject` centers each view, turns longitude/latitude into metres with area kept true, drops unknown fields and returns warnings when the drawing and the stated size disagree by more than 5%. The drawing is what gets shown, so show those warnings to the visitor.
 
 ## Scene file
 
 `objects/scene-default.json` lists object ids. `hidden` lists the ids of hidden objects, in the order they were hidden. `zoom_off` lists zoom objects that are out of the panels but still on the Moon. When all three are listed, the panels fold away and the math box moves up. When a visitor saves a scene, put the full objects in an `objects` list too, so the file works on its own. Run each one through `readObject` when loading.
+
+In a saved scene, `zoom` holds the largest, the next largest and the smallest zoom object, and `zoom_more` lists the rest. `objects/scenes.json` lists the built-in scenes with all their zoom objects in one list.

@@ -1,7 +1,7 @@
 // Reads, checks and cleans an object file. Files come from strangers' AIs: treat them as data only.
-import { bbox, ringArea, lonLatToMetres } from './geometry.mjs?v=0ac558e7';
+import { bbox, ringArea, lonLatToMetres } from './geometry.mjs?v=a889f794';
 
-export const LIMITS = { bytes: 400_000, shapes: 600, points: 20_000, maxMetres: 2_600_000, minMetres: 0.01, zoomMetres: 300_000 };
+export const LIMITS = { bytes: 400_000, shapes: 600, points: 20_000, maxMetres: 3_000_000, minMetres: 0.01, zoomMetres: 300_000 };
 const COLOR = /^#[0-9a-f]{6}$/i;
 const num = v => typeof v === 'number' && Number.isFinite(v);
 const pt = p => Array.isArray(p) && p.length === 2 && num(p[0]) && num(p[1]);
@@ -37,7 +37,7 @@ export function readObject(input) {
     errors.push('"size_m" needs width, depth and height in metres.'); return fail();
   }
   const longest = Math.max(size.width, size.depth, size.height);
-  if (longest > LIMITS.maxMetres) errors.push('Too big: it would wrap past the visible edge of the Moon (limit about 2,600 km).');
+  if (longest > LIMITS.maxMetres) errors.push('Too big: it would wrap past the visible edge of the Moon (limit about 3,000 km).');
   if (longest < LIMITS.minMetres) errors.push('Too small (limit 1 cm).');
 
   const color = COLOR.test(raw.color) ? raw.color.toLowerCase() : '#8cd9ff';
@@ -58,7 +58,11 @@ export function readObject(input) {
     compare('side view width', sb.width, size.width); compare('height', sb.y1, size.height);
     if (sb.y0 < -0.02 * size.height) warnings.push('Part of the side view is below ground.');
   }
-  const area_km2 = kind === 'area' ? top.reduce((a, o) => a + shapeArea(o), 0) / 1e6 : null;
+  let area_km2 = null;
+  if (kind === 'area') { // details drawn on top of the outline must not count twice
+    const sum = top.reduce((a, o) => a + shapeArea(o), 0) / 1e6, once = covered(top) / 1e6;
+    area_km2 = once > 0 && once < .985 * sum ? once : sum;
+  }
   const published = num(raw.published_area_km2) && raw.published_area_km2 > 0 ? raw.published_area_km2 : null;
   const areaRatio = area_km2 && published ? area_km2 / published : null;
   if (areaRatio && Math.abs(areaRatio - 1) > 0.05)
@@ -99,6 +103,46 @@ export function scaleToPublishedArea(object) {
   o.size_m.width *= k; o.size_m.depth *= k; o.area_km2 = o.published_area_km2;
   if (o.zoom_anchor_y_m != null) o.zoom_anchor_y_m *= k;
   return o;
+}
+
+/* ---------- share of the Moon ---------- */
+export const MOON_KM2 = 37_930_000; // 4 pi r^2 with r = 1,737.4 km
+/** Area inside a list of shapes in square metres, overlaps counted once. */
+function covered(shapes) {
+  const b = bbox(extent(shapes)), n = 240, step = b.height / n;
+  let sum = 0;
+  for (let i = 0; i < n; i++) {
+    const y = b.y0 + (i + .5) * step, spans = [];
+    for (const s of shapes) {
+      if (s.type === 'rect') { if (y >= s.y && y <= s.y + s.height) spans.push([s.x, s.x + s.width]); continue; }
+      if (s.type === 'ellipse' || s.type === 'star') { const [rx, ry] = s.type === 'star' ? [s.radius * .6, s.radius * .6] : [s.rx, s.ry], u = 1 - ((y - s.cy) / ry) ** 2; if (u > 0) spans.push([s.cx - rx * Math.sqrt(u), s.cx + rx * Math.sqrt(u)]); continue; }
+      if (s.type !== 'polygon') continue;
+      const xs = [];
+      for (const r of [s.points, ...s.holes]) r.forEach(([x1, y1], j) => { const [x2, y2] = r[(j + 1) % r.length]; if ((y1 > y) !== (y2 > y)) xs.push(x1 + (y - y1) / (y2 - y1) * (x2 - x1)); });
+      xs.sort((p, q) => p - q);
+      for (let j = 0; j + 1 < xs.length; j += 2) spans.push([xs[j], xs[j + 1]]);
+    }
+    spans.sort((p, q) => p[0] - q[0]);
+    let end = -Infinity;
+    for (const [p, q] of spans) { if (q > end) { sum += q - Math.max(p, end); end = q; } }
+  }
+  return sum * step;
+}
+const footprints = new WeakMap();
+/** Ground the object covers, in square km. Outlines have an exact area. Drawn objects are measured from their top view, overlaps counted once. */
+export function footprint(o) {
+  if (o.area_km2) return o.area_km2;
+  if (footprints.has(o)) return footprints.get(o);
+  const km2 = covered(o.top) / 1e6 || o.size_m.width * o.size_m.depth / 1e6;
+  footprints.set(o, km2);
+  return km2;
+}
+/** "1.8%", or "1 in 90 billion" when a percentage would be all zeros. */
+export function moonShare(o) {
+  const f = footprint(o) / MOON_KM2;
+  if (f >= 1e-5) return `${+(f * 100).toPrecision(2)}%`;
+  const n = 1 / f, e = Math.min(5, Math.floor(Math.log10(n) / 3)), v = +(n / 1000 ** e).toPrecision(2);
+  return `1 in ${v.toLocaleString('en-US')} ${['', 'thousand', 'million', 'billion', 'trillion', 'quadrillion'][e]}`;
 }
 
 /** Points that bound a list of cleaned shapes. */

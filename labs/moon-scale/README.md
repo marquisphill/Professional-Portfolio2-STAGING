@@ -10,7 +10,7 @@ Real things drawn on a photo of the Moon at one true scale, with a 41-step zoom.
 | `render.js` | Draws a scene as SVG, and works out the camera for the full-screen zoom |
 | `player.js` | The full-screen zoom: thrusters down and up, pause, speed and the zoom lever |
 | `engine/` | Scale math, the zoom plan and file checks |
-| `objects/` | Bundled objects and the default scene. To bundle another, add its file here and its id to `BUNDLED` in `app.js`. |
+| `objects/` | Bundled objects, and the built-in scenes in `scenes.json`. The first one, `full`, is the default. To bundle another, add its file here and its id to `BUNDLED` in `app.js`. |
 | `prompt/object-prompt.txt` | What visitors give their own AI |
 | `docs/` | Layout and file format |
 | `tests/` | `node --test tests/engine.test.mjs` |
