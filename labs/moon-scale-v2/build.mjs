@@ -16,10 +16,12 @@ for (const f of readdirSync('objects').filter(f => f.endsWith('.json')).sort()) 
   if (object.id.startsWith('my-')) problems.push(`${f}: ids that start with "my-" are kept for visitors' own objects.`);
   seen.set(object.id, f); list.push([object, JSON.parse(read(`objects/${f}`))]);
 }
-const { show } = JSON.parse(read('scene-default.json')), get = id => list.find(([o]) => o.id === id)?.[0];
-for (const id of show) if (!get(id)) problems.push(`scene-default.json shows "${id}", which has no object file.`);
-const zoom = show.filter(id => get(id)?.zoomable).length;
-if (zoom > MAX_ZOOM || show.length - zoom > MAX_MOON) problems.push(`scene-default.json shows too many objects: ${show.length - zoom} on the Moon (limit ${MAX_MOON}), ${zoom} in the zoom (limit ${MAX_ZOOM}).`);
+const { show, my_scene } = JSON.parse(read('scene-default.json')), get = id => list.find(([o]) => o.id === id)?.[0];
+for (const [key, ids] of Object.entries({ show, my_scene })) {
+  for (const id of ids) if (!get(id)) problems.push(`"${key}" in scene-default.json lists "${id}", which has no object file.`);
+  const zoom = ids.filter(id => get(id)?.zoomable).length;
+  if (zoom > MAX_ZOOM || ids.length - zoom > MAX_MOON) problems.push(`"${key}" in scene-default.json has too many objects: ${ids.length - zoom} on the Moon (limit ${MAX_MOON}), ${zoom} in the zoom (limit ${MAX_ZOOM}).`);
+}
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 writeFileSync('library.json', `[\n${list.map(([o, raw]) => JSON.stringify({ ...raw, id: o.id })).join(',\n')}\n]\n`);
 

@@ -31,4 +31,4 @@ Ids must be unique, and can't start with `my-`. That is kept for objects visitor
 
 ## What is saved in the browser
 
-`localStorage` key `moon-scale-2`: the scene on screen, which objects the visitor switched in the default scene (`changed`), the ids in My scene (`mine`) and which of those are hidden (`hidden`), and the visitor's own objects in full (`objects`). Everything is checked when it is read back. Damaged entries are skipped.
+`localStorage` key `moon-scale-2`: the scene on screen, which objects the visitor switched in the default scene (`changed`), the ids in My scene (`mine`) and which of those are hidden (`hidden`), which starting objects My scene has already had (`given`), and the visitor's own objects in full (`objects`). Everything is checked when it is read back. Damaged entries are skipped.

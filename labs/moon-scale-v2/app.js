@@ -1,19 +1,19 @@
 // The page: which objects show in each scene, the two lists, and adding your own objects.
-import { readObject, scaleToPublishedArea, extent, moonShare } from './engine/object-format.mjs?v=f0ddb84c';
-import { longest, MAX_MOON, MAX_ZOOM } from './engine/plan.mjs?v=f0ddb84c';
-import { bbox } from './engine/geometry.mjs?v=f0ddb84c';
-import { buildModel, drawShapes, dim, el as svgEl } from './render.js?v=f0ddb84c';
-import { setUpPlayer, show as showPicture, pause } from './player.js?v=f0ddb84c';
+import { readObject, scaleToPublishedArea, extent, moonShare } from './engine/object-format.mjs?v=0ae0401e';
+import { longest, MAX_MOON, MAX_ZOOM } from './engine/plan.mjs?v=0ae0401e';
+import { bbox } from './engine/geometry.mjs?v=0ae0401e';
+import { buildModel, drawShapes, dim, el as svgEl } from './render.js?v=0ae0401e';
+import { setUpPlayer, show as showPicture, pause } from './player.js?v=0ae0401e';
 
 const KEY = 'moon-scale-2', V = new URL(import.meta.url).search; // V: this build's version, so data files are never out of date
 const $ = id => document.getElementById(id);
 const full = new Map(), own = new Map(); // the two lists: objects by id
 /**
  * default: every object in the full range. `changed` holds only what the visitor switched, so new objects and a new starting set still arrive.
- * mine: the objects the visitor picked or made. Hidden ones stay in the scene but not in the picture.
+ * mine: a few starting objects, plus the ones the visitor picked or made. Hidden ones stay in the scene but not in the picture.
  */
-const state = { scene: 'default', changed: new Map(), mine: new Set(), hidden: new Set() };
-let startSet = new Set(), model, tab = 'full';
+const state = { scene: 'default', changed: new Map(), mine: new Set(), hidden: new Set(), given: new Set() }; // given: starting objects My scene has already had, so taking one out is for good
+let startSet = new Set(), startMine = [], model, tab = 'full';
 
 /** Build an HTML element. Strings become text, never markup. */
 function h(tag, props = {}, ...kids) {
@@ -72,7 +72,7 @@ function switchScene(scene) {
 let storageWorks = true;
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ version: 2, scene: state.scene, changed: [...state.changed], mine: [...state.mine], hidden: [...state.hidden], objects: [...own.values()] }));
+    localStorage.setItem(KEY, JSON.stringify({ version: 2, scene: state.scene, changed: [...state.changed], mine: [...state.mine], hidden: [...state.hidden], given: [...state.given], objects: [...own.values()] }));
     storageWorks = true;
   } catch { if (storageWorks && (own.size || state.mine.size)) say("This browser can't save any more, so your latest changes won't be here next time."); storageWorks = false; }
 }
@@ -80,15 +80,21 @@ function save() {
 function load() {
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(KEY)); } catch { /* storage is blocked or damaged: start fresh */ }
-  if (raw?.version !== 2) return;
+  if (raw?.version !== 2) return giveStart();
   const arr = x => Array.isArray(x) ? x : [];
   for (const x of arr(raw.objects)) { try { const { object } = readObject(x); if (object?.id.startsWith('my-')) own.set(object.id, object); } catch { /* skip it */ } }
   for (const e of arr(raw.changed)) if (Array.isArray(e) && full.has(e[0]) && typeof e[1] === 'boolean') setShowing(e[0], e[1], 'default');
   for (const id of arr(raw.mine)) if (get(id)) state.mine.add(id);
   for (const id of arr(raw.hidden)) if (state.mine.has(id)) state.hidden.add(id);
+  for (const id of arr(raw.given)) state.given.add(id);
   if (raw.scene === 'mine') state.scene = 'mine';
   // The limits always hold, even if the starting set or an object changed since then.
   for (const scene of ['default', 'mine']) for (const z of [true, false]) for (const o of shown(scene).filter(o => o.zoomable === z).slice(z ? MAX_ZOOM : MAX_MOON)) setShowing(o.id, false, scene);
+  giveStart();
+}
+/** Put the starting objects in My scene, once each. A visitor who already made the same one keeps theirs. */
+function giveStart() {
+  for (const id of startMine) if (!state.given.has(id)) { state.given.add(id); if (!state.mine.has('my-' + id)) addToMine(id); }
 }
 
 /* ---------- the lists ---------- */
@@ -248,7 +254,8 @@ async function main() {
     let r; try { r = readObject(raw); } catch (e) { r = { errors: [e.message] }; }
     if (r.object) full.set(r.object.id, r.object); else console.error('Skipped an object:', raw?.name, r.errors);
   }
-  startSet = new Set(JSON.parse(start).show.filter(id => full.has(id)));
+  const first = JSON.parse(start);
+  startSet = new Set(first.show.filter(id => full.has(id))); startMine = first.my_scene.filter(id => full.has(id));
   $('prompt-text').value = prompt;
   wire(); load(); refresh(false);
   $('open-objects').disabled = $('open-add').disabled = false;

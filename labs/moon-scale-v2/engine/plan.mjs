@@ -1,7 +1,7 @@
 // Works out where everything goes: the line-up on the Moon and the 41 zoom views.
 // Positions on the photo are fixed; only the objects and the zoom widths change.
-import { pixelToNormal, placeOnMoon, pxPerKm, bbox } from './geometry.mjs?v=f0ddb84c';
-import { extent } from './object-format.mjs?v=f0ddb84c';
+import { pixelToNormal, placeOnMoon, pxPerKm, bbox } from './geometry.mjs?v=0ae0401e';
+import { extent } from './object-format.mjs?v=0ae0401e';
 
 export const LAYOUT = {
   slots: [[505, 800], [1010, 745], [1235, 770], [1412, 800], [1524, 832]], // centres in photo pixels, biggest object first

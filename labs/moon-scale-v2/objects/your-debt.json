@@ -1,0 +1,705 @@
+{
+  "format": "moon-scale-object",
+  "version": 1,
+  "id": "your-debt",
+  "name": "Your Debt",
+  "subtitle": "$105,444 in US banknotes",
+  "color": "#a9c3a1",
+  "kind": "structure",
+  "zoomable": true,
+  "size_m": {
+    "width": 0.155956,
+    "depth": 0.066294,
+    "height": 0.1157732
+  },
+  "published_area_km2": null,
+  "top": [
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": -0.033147,
+      "width": 0.155956,
+      "height": 0.066294,
+      "fill": "#d9e2ca"
+    },
+    {
+      "type": "rect",
+      "x": -0.07485888,
+      "y": -0.0298323,
+      "width": 0.14971776,
+      "height": 0.0596646,
+      "fill": "#a9c3a1"
+    },
+    {
+      "type": "rect",
+      "x": -0.06862064,
+      "y": -0.0265176,
+      "width": 0.13724128,
+      "height": 0.0530352,
+      "fill": "#d9e2ca"
+    },
+    {
+      "type": "rect",
+      "x": -0.06550152,
+      "y": -0.02386584,
+      "width": 0.13100304,
+      "height": 0.04773168,
+      "fill": "#c7d6b9"
+    },
+    {
+      "type": "ellipse",
+      "cx": -0.01481582,
+      "cy": 0,
+      "rx": 0.0233934,
+      "ry": 0.02121408,
+      "fill": "#748d6b"
+    },
+    {
+      "type": "ellipse",
+      "cx": -0.01481582,
+      "cy": 0.00033147,
+      "rx": 0.02011832,
+      "ry": 0.01922526,
+      "fill": "#d9e2ca"
+    },
+    {
+      "type": "ellipse",
+      "cx": -0.01481582,
+      "cy": 0.00464058,
+      "rx": 0.00857758,
+      "ry": 0.00928116,
+      "fill": "#9cae93"
+    },
+    {
+      "type": "polygon",
+      "points": [
+        [
+          -0.02963164,
+          -0.0132588
+        ],
+        [
+          -0.02495296,
+          -0.00397764
+        ],
+        [
+          -0.01481582,
+          -0.00198882
+        ],
+        [
+          -0.00467868,
+          -0.00397764
+        ],
+        [
+          0,
+          -0.0132588
+        ]
+      ],
+      "fill": "#8d9f85"
+    },
+    {
+      "type": "rect",
+      "x": 0.0155956,
+      "y": -0.0265176,
+      "width": 0.00857758,
+      "height": 0.0530352,
+      "fill": "#719cc0"
+    },
+    {
+      "type": "ellipse",
+      "cx": 0.04366768,
+      "cy": 0.00066294,
+      "rx": 0.01247648,
+      "ry": 0.01126998,
+      "fill": "#c6b479"
+    },
+    {
+      "type": "rect",
+      "x": -0.06082284,
+      "y": 0.01491615,
+      "width": 0.01871472,
+      "height": 0.00530352,
+      "fill": "#748d6b"
+    },
+    {
+      "type": "rect",
+      "x": 0.0467868,
+      "y": 0.01491615,
+      "width": 0.0155956,
+      "height": 0.00530352,
+      "fill": "#748d6b"
+    },
+    {
+      "type": "rect",
+      "x": -0.06082284,
+      "y": -0.01922526,
+      "width": 0.01715516,
+      "height": 0.00464058,
+      "fill": "#748d6b"
+    },
+    {
+      "type": "rect",
+      "x": 0.04522724,
+      "y": -0.01922526,
+      "width": 0.01871472,
+      "height": 0.00530352,
+      "fill": "#c5a36e"
+    }
+  ],
+  "side": [
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0,
+      "width": 0.155956,
+      "height": 0.1157732,
+      "fill": "#d9e2ca"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.00173198,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.0035131,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.00529423,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.00707536,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.00885648,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.01063761,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#748d6b"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.01241873,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.01419986,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.01598099,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.01776211,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.01954324,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.02132436,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#748d6b"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.02310549,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.02488662,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.02666774,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.02844887,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.03023,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.03201112,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#748d6b"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.03379225,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.03557337,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.0373545,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.03913563,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.04091675,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.04269788,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#748d6b"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.044479,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.04626013,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.04804126,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.04982238,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.05160351,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.05338464,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#748d6b"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.05516576,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.05694689,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.05872801,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.06050914,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.06229027,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.06407139,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#748d6b"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.06585252,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.06763364,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.06941477,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.0711959,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.07297702,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.07475815,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#748d6b"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.07653928,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.0783204,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.08010153,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.08188265,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.08366378,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.08544491,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#748d6b"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.08722603,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.08900716,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.09078828,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.09256941,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.09435054,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.09613166,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#748d6b"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.09791279,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.09969392,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.10147504,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.10325617,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.10503729,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.10681842,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#748d6b"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.10859955,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.11038067,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.1121618,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.11394292,
+      "width": 0.155956,
+      "height": 9.83e-05,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0,
+      "width": 0.00233934,
+      "height": 0.1157732,
+      "fill": "#b5c5aa"
+    },
+    {
+      "type": "rect",
+      "x": 0.07563866,
+      "y": 0,
+      "width": 0.00233934,
+      "height": 0.1157732,
+      "fill": "#8fa28a"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.11566398,
+      "width": 0.155956,
+      "height": 0.00010922,
+      "fill": "#a9c3a1"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Experian 2025 Consumer Credit Review: average total debt balance $105,444",
+      "url": "https://www.experian.com/blogs/ask-experian/consumer-credit-review/"
+    },
+    {
+      "title": "Federal Reserve Bank of St. Louis: Handicapping Currency Design, p. 53 (6.14 × 2.61 × 0.0043 inches)",
+      "url": "https://files.stlouisfed.org/files/htdocs/wp/2007/2007-011.pdf#page=54"
+    }
+  ],
+  "accuracy_note": "Illustrates the 2025 average total U.S. consumer debt, not any actual private debt. $105,444 represented by exactly 1,054 $100 notes, two $20 notes and four $1 notes, stacked flat at documented nominal bill thickness. Total 1,060 notes. No wrappers or air gaps; real used-note stacks may vary. Banknote graphics are schematic."
+}

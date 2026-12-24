@@ -13,7 +13,7 @@ A simpler version of [Moon scale](../moon-scale/). The full-screen zoom is the w
 | `render.js` | Draws the Moon, the names and every view as SVG |
 | `engine/` | Scale math, the zoom plan and file checks |
 | `objects/` | The Full range. One file per object. |
-| `scene-default.json` | Which of them show when the default scene opens |
+| `scene-default.json` | `show`: what the default scene shows at first. `my_scene`: what My scene starts with. |
 | `library.json` | All of `objects/` in one file. Made by `build.mjs`, so don't edit it. |
 | `prompt/object-prompt.txt` | What visitors give their own AI |
 | `docs/OBJECT-FORMAT.md` | The object file, and what the browser saves |
@@ -22,7 +22,7 @@ A simpler version of [Moon scale](../moon-scale/). The full-screen zoom is the w
 
 - At most 5 Moon-only objects and 30 zoom objects show at a time (`MAX_MOON`, `MAX_ZOOM`). `zoomable` decides which kind an object is. Lists can be any length.
 - The default scene is the whole Full range. Whatever isn't in `scene-default.json` starts hidden.
-- My scene starts empty. It holds what the visitor adds from the Full range, plus objects they make.
+- My scene starts with the `my_scene` objects, given once each, so one that is taken out stays out. It also holds what the visitor adds from the Full range, plus objects they make.
 - Hidden objects give up their place, so the rest close the gap.
 - Scale never changes to make something fit. The page says when an object doesn't fit.
 
