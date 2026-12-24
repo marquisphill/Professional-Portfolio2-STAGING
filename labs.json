@@ -1,7 +1,15 @@
 {
-  "updated": "2026-11-22",
+  "updated": "2026-12-24",
   "notice": "Prototypes use sample data. Any numbers, metrics, or scores in them are made up for prototyping and are not Phill's real results.",
   "prototypes": [
+    {
+      "slug": "moon-scale",
+      "title": "Moon scale",
+      "summary": "Real measurements, not sample data. See Texas, Portugal, a football stadium and the Apollo flag on a photo of the Moon at one true scale, with a 41-step zoom. Swap or hide objects, or add your own with any AI.",
+      "date": "2026-12-24",
+      "url": "labs/moon-scale/",
+      "sample_data": false
+    },
     {
       "slug": "pano-recycle-bin",
       "title": "pano recycle bin behavior",
