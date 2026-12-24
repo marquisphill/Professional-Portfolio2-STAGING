@@ -3,6 +3,14 @@
   "notice": "Prototypes use sample data. Any numbers, metrics, or scores in them are made up for prototyping and are not Phill's real results.",
   "prototypes": [
     {
+      "slug": "moon-scale-v2",
+      "title": "Moon scale 2",
+      "summary": "Sample data, not real results. A simpler, full-screen Moon scale: zoom from the whole Moon down to a coin, hide or show objects from the Full range, and build your own scene with objects made by any AI.",
+      "date": "2026-12-24",
+      "url": "labs/moon-scale-v2/",
+      "sample_data": true
+    },
+    {
       "slug": "moon-scale",
       "title": "Moon scale",
       "summary": "Sample data, not real results. See real things from Kazakhstan and Texas down to a cat and a coin on a photo of the Moon at one true scale, with a 41-step zoom. Swap or hide objects, or add your own with any AI.",

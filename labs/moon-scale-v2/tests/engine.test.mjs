@@ -1,0 +1,100 @@
+// Run: node --test tests/
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
+import * as G from '../engine/geometry.mjs'; import * as O from '../engine/object-format.mjs'; import * as Z from '../engine/plan.mjs';
+const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
+const load = id => { const r = O.readObject(read(`../objects/${id}.json`)); assert.deepEqual(r.errors, []); return r.object; };
+const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ''} got ${a}, want ${b}`);
+const scene = JSON.parse(read('./original-scene.json'));
+const [L, M, S] = [scene.zoom.large, scene.zoom.medium, scene.zoom.small].map(load);
+
+test('projection matches the original Python', () => {
+  for (const g of JSON.parse(read('./golden.json')).place) {
+    const n = G.pixelToNormal(...g.anchor); n.forEach((v, i) => near(v, g.normal[i], 1e-9));
+    G.placeOnMoon(g.km, n).px.forEach((p, i) => { near(p[0], g.px[i][0], 1e-6); near(p[1], g.px[i][1], 1e-6); });
+  }
+});
+test('every bundled object reads cleanly', () => {
+  for (const f of readdirSync(new URL('../objects/', import.meta.url))) {
+    const r = O.readObject(read(`../objects/${f}`)); assert.deepEqual([f, r.errors, r.warnings], [f, [], []]);
+  }
+});
+test('default objects land at the sizes printed in the image', () => {
+  const want = { texas: [636, 696], portugal: [173, 336], sicily: [166, 107], 'hawaii-big-island': [74, 89], 'lake-okeechobee': [24, 34] };
+  const r = Z.planMoon(scene.moon.map(load), L); assert.equal(r.reflowed, false);
+  for (const p of r.placed) { near(p.box.width, want[p.object.id][0], 1.2, p.object.id); near(p.box.height, want[p.object.id][1], 1.2, p.object.id); }
+});
+test('files from a chat reply are read, and lon/lat keeps true area', () => {
+  const f = { format: 'moon-scale-object', version: 1, name: 'Colorado', kind: 'area', size_m: { width: 620000, depth: 450000, height: 0 }, published_area_km2: 269837,
+    top: [{ type: 'geo_polygon', lonlat: [[-109.05, 41], [-106, 41], [-102.05, 41], [-102.05, 37], [-106, 37], [-109.05, 37]] }], sources: [{ title: 'USGS', url: 'https://usgs.gov' }] };
+  const r = O.readObject('Here you go!\n```json\n' + JSON.stringify(f) + '\n```\nEnjoy'); assert.deepEqual(r.errors, []); near(r.object.area_km2 / 269837, 1, .01);
+  near(O.scaleToPublishedArea(r.object).top.reduce((a, s) => a + G.ringArea(s.points), 0) / 1e6, 269837, 1);
+});
+test('bad files are refused without crashing', () => {
+  const ok = { format: 'moon-scale-object', version: 1, name: 'X', kind: 'area', size_m: { width: 10, depth: 10, height: 0 }, top: [{ type: 'rect', x: 0, y: 0, width: 10, height: 10 }] };
+  for (const bad of ['', 'hello', '{', '{}', { ...ok, size_m: null }, { ...ok, top: [] }, { ...ok, top: [null] }, { ...ok, kind: 'structure' }, { ...ok, size_m: { width: 1e8, depth: 1, height: 0 } },
+    { ...ok, top: [{ type: 'script' }] }, { ...ok, top: [{ type: 'geo_polygon', lonlat: 'x' }] }, { ...ok, name: 5 }]) assert.ok(O.readObject(bad).errors.length, JSON.stringify(bad));
+  const r = O.readObject({ ...ok, color: 'red;}', sources: [{ title: '<b>x', url: 'javascript:alert(1)' }] }).object; assert.equal(r.color, '#8cd9ff'); assert.equal(r.sources[0].url, '');
+});
+test('an object that cannot fit is reported, not shrunk', () => {
+  const big = { ...load('texas'), id: 'texas-2', name: 'Texas 2' }; const r = Z.planMoon([load('texas'), big, load('portugal'), load('sicily')], L);
+  assert.ok(r.overflow.length >= 1); assert.ok(r.placed.length >= 2);
+});
+test('the prompt has exactly one blank to fill', () => {
+  const p = read('../prompt/object-prompt.txt'); assert.equal(p.split('NEEDS INPUT').length - 1, 1); assert.match(p, /\[NEEDS INPUT:[^\]]+\]/);
+  const ex = [...p.matchAll(/^\{\n[\s\S]*?^\}/gm)].map(m => O.readObject(m[0])); assert.ok(ex.length >= 2); ex.forEach(r => assert.deepEqual([r.errors, r.warnings], [[], []]));
+});
+test('rectangles and ellipses count towards area and can be matched to it', () => {
+  const r = O.readObject({ format: 'moon-scale-object', version: 1, name: 'Crater', kind: 'area', size_m: { width: 2000, depth: 1000, height: 0 }, published_area_km2: 2, top: [{ type: 'ellipse', cx: 5, cy: 5, rx: 1000, ry: 500 }], sources: [{ title: 't' }] });
+  near(r.object.area_km2, Math.PI / 2, 1e-9); assert.equal(r.warnings.length, 1);
+  const o = O.scaleToPublishedArea(r.object); near(Math.PI * o.top[0].rx * o.top[0].ry / 1e6, 2, 1e-9); near(o.size_m.width, o.top[0].rx * 2, 1e-6);
+});
+test('zoomable objects are told apart from Moon-only ones', () => {
+  const f = (m, extra) => O.readObject({ format: 'moon-scale-object', version: 1, name: 'X', kind: 'area', size_m: { width: m, depth: m, height: 0 }, top: [{ type: 'rect', x: 0, y: 0, width: m, height: m }], sources: [{ title: 't' }], ...extra });
+  assert.equal(f(500).object.zoomable, true); assert.equal(f(200e3).object.zoomable, false);
+  assert.equal(f(200e3, { zoomable: true }).object.zoomable, true); assert.equal(f(50e3, { zoomable: false }).object.zoomable, false); assert.equal(f(500, { zoomable: 'no' }).object.zoomable, true);
+  const big = f(900e3, { zoomable: true }); assert.equal(big.object.zoomable, false); assert.equal(big.warnings.length, 1);
+  assert.equal(f(500, { zoomable: false }).warnings.length, 1);
+  const p = read('../prompt/object-prompt.txt'), ex = [...p.matchAll(/^\{\n[\s\S]*?^\}/gm)].map(m => JSON.parse(m[0]).zoomable); assert.deepEqual(ex, [false, true]);
+});
+test('share of the Moon', () => {
+  assert.equal(O.moonShare(load('texas')), '1.8%'); assert.equal(O.moonShare(load('kazakhstan')), '7.1%'); assert.match(O.moonShare(load('boeing-747')), /^1 in \d+ billion$/);
+  near(O.footprint(load('basketball')) * 1e6, Math.PI * .119 ** 2, .0005);
+  const plate = O.readObject({ format: 'moon-scale-object', version: 1, name: 'P', kind: 'area', size_m: { width: 1000, depth: 1000, height: 0 }, top: [{ type: 'rect', x: 0, y: 0, width: 1000, height: 1000 }, { type: 'rect', x: 200, y: 200, width: 500, height: 500 }], sources: [{ title: 't' }] }).object;
+  near(plate.area_km2, 1, .01); // a detail on top doesn't count twice
+});
+const full = readdirSync(new URL('../objects/', import.meta.url)).map(f => load(f.slice(0, -5)));
+const box = (name, w, d, h, zoomable = true) => { const r = O.readObject({ format: 'moon-scale-object', version: 1, name, kind: h ? 'structure' : 'area', zoomable, size_m: { width: w, depth: d, height: h },
+  top: [{ type: 'rect', x: -w / 2, y: -d / 2, width: w, height: d }], side: h ? [{ type: 'rect', x: -w / 2, y: 0, width: w, height: h }] : [], sources: [{ title: 'test' }] }); assert.deepEqual(r.errors, []); return r.object; };
+/** Every number is real, the zoom never backs out, and the target is on its spot. Returns the least any view is filled. */
+function checkZoom(list, label) {
+  const p = Z.planZoom(list); assert.equal(p.views.length, 40, label);
+  let least = 1;
+  [...p.views, p.finale].forEach((v, i, a) => {
+    assert.ok(Object.values(v).every(x => typeof x !== 'number' || (Number.isFinite(x) && x > 0)), label);
+    if (i) assert.ok(v.pxPerM >= a[i - 1].pxPerM * .9999, `${label}: view ${i + 1} zooms out`);
+    const left = -.76 * v.widthM, high = v.widthM * 190 / 1170;
+    least = Math.min(least, Math.max(0, ...list.filter(o => v.kind === 'top' || Z.hasSide(o)).map(o => { const c = p.spots.get(o.id), w = Math.min(left + v.widthM, c + o.size_m.width / 2) - Math.max(left, c - o.size_m.width / 2); return w <= 0 ? 0 : Math.max(w / v.widthM, Math.min(1, (v.kind === 'top' ? o.size_m.depth : o.size_m.height) / high)); })));
+  });
+  near(G.placeOnMoon([[p.targetX, p.anchorY]], p.normal).px[0][0], Z.LAYOUT.lineX, .01, label);
+  p.list.slice(0, -1).forEach((o, i) => { const n = p.list[i + 1]; assert.ok(p.spots.get(o.id) + (i ? o.size_m.width / 2 : 0) <= p.spots.get(n.id) - n.size_m.width / 2 + 1e-6, `${label}: ${o.name} overlaps ${n.name}`); });
+  return { p, least };
+}
+test('the default scene fits, and every view has something big in it', () => {
+  const show = JSON.parse(read('../scene-default.json')).show.map(load), zoom = show.filter(o => o.zoomable), moon = show.filter(o => !o.zoomable);
+  assert.ok(zoom.length <= Z.MAX_ZOOM && moon.length <= Z.MAX_MOON);
+  const { p, least } = checkZoom(zoom, 'default'); assert.ok(least >= .35, `least ${least}`);
+  assert.deepEqual(Z.planMoon(moon, p.list[0], p.center).overflow, []);
+});
+test('any number of zoom objects works: each one alone, pairs, and 30 at once', () => {
+  const zoom = full.filter(o => o.zoomable);
+  for (const o of zoom) { const { p } = checkZoom([o], o.id); near(p.spots.get(o.id), o.size_m.width / 2, 1e-6, o.id); }
+  zoom.forEach((o, i) => checkZoom([o, zoom[(i + 5) % zoom.length]], `${o.id} pair`));
+  checkZoom(Array.from({ length: 30 }, (_, i) => ({ ...box(`Thing ${i}`, .02 * 1.6 ** i, .02 * 1.6 ** i, i % 4 ? .03 * 1.6 ** i : 0) })), '30');
+});
+test('the Moon can be drawn with no zoom objects at all', () => {
+  const r = Z.planMoon(full.filter(o => ['texas', 'colorado', 'sicily'].includes(o.id)), null); assert.equal(r.placed.length, 3); assert.deepEqual(Z.planMoon([], null).placed, []);
+});
+test('library.json is up to date', () => {
+  const lib = JSON.parse(read('../library.json')); assert.deepEqual(lib.map(o => o.id).sort(), full.map(o => o.id).sort());
+  for (const raw of lib) assert.equal(JSON.stringify(O.readObject(raw).object), JSON.stringify(full.find(o => o.id === raw.id)));
+});

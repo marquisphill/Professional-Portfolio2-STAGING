@@ -1,0 +1,29 @@
+# Moon scale 2
+
+A simpler version of [Moon scale](../moon-scale/). The full-screen zoom is the whole page, with two buttons: Add object and Objects. Plain HTML, CSS and JavaScript modules.
+
+**Run it:** `python3 -m http.server 8000` in this folder, then open http://localhost:8000. Opening the file directly won't work, because the page loads modules and JSON.
+
+**After any change:** `node build.mjs`, then `node --test tests/engine.test.mjs`.
+
+| Path | What it is |
+|---|---|
+| `index.html`, `style.css`, `app.js` | The page, the two scenes, the two lists and adding objects |
+| `player.js` | The zoom: thrusters, pause, speed and the lever |
+| `render.js` | Draws the Moon, the names and every view as SVG |
+| `engine/` | Scale math, the zoom plan and file checks |
+| `objects/` | The Full range. One file per object. |
+| `scene-default.json` | Which of them show when the default scene opens |
+| `library.json` | All of `objects/` in one file. Made by `build.mjs`, so don't edit it. |
+| `prompt/object-prompt.txt` | What visitors give their own AI |
+| `docs/OBJECT-FORMAT.md` | The object file, and what the browser saves |
+
+## Rules
+
+- At most 5 Moon-only objects and 30 zoom objects show at a time (`MAX_MOON`, `MAX_ZOOM`). `zoomable` decides which kind an object is. Lists can be any length.
+- The default scene is the whole Full range. Whatever isn't in `scene-default.json` starts hidden.
+- My scene starts empty. It holds what the visitor adds from the Full range, plus objects they make.
+- Hidden objects give up their place, so the rest close the gap.
+- Scale never changes to make something fit. The page says when an object doesn't fit.
+
+Object files come from strangers. Everything goes through `readObject`, and their text is only ever set with `textContent`. Credits are in `ATTRIBUTION.md`.
