@@ -1,7 +1,9 @@
 // Reads, checks and cleans an object file. Files come from strangers' AIs: treat them as data only.
-import { bbox, ringArea, lonLatToMetres } from './geometry.mjs?v=72321d94';
+import { bbox, ringArea, lonLatToMetres } from './geometry.mjs?v=511651be';
 
-export const LIMITS = { bytes: 400_000, shapes: 600, points: 20_000, maxMetres: 3_000_000, minMetres: 0.01, zoomMetres: 300_000 };
+export const LIMITS = { bytes: 400_000, shapes: 600, points: 20_000, maxMetres: 3e12, maxArea: 26_000_000, moonMetres: 3_000_000, minMetres: 0.01, zoomMetres: 300_000 };
+/** Too big to lie on the Moon, so it stands beside it. Places never do: they wrap around the Moon instead. */
+export const beside = o => o.kind === 'structure' && Math.max(o.size_m.width, o.size_m.depth, o.size_m.height) > LIMITS.moonMetres;
 const COLOR = /^#[0-9a-f]{6}$/i;
 const num = v => typeof v === 'number' && Number.isFinite(v);
 const pt = p => Array.isArray(p) && p.length === 2 && num(p[0]) && num(p[1]);
@@ -37,7 +39,8 @@ export function readObject(input) {
     errors.push('"size_m" needs width, depth and height in metres.'); return fail();
   }
   const longest = Math.max(size.width, size.depth, size.height);
-  if (longest > LIMITS.maxMetres) errors.push('Too big: it would wrap past the visible edge of the Moon (limit about 3,000 km).');
+  if (kind === 'area' && longest > LIMITS.maxArea) errors.push('Too big: a place can be up to 26,000 km across.');
+  else if (longest > LIMITS.maxMetres) errors.push('Too big (limit 3 billion km, about the size of the largest stars).');
   if (longest < LIMITS.minMetres) errors.push('Too small (limit 1 cm).');
 
   const color = COLOR.test(raw.color) ? raw.color.toLowerCase() : '#8cd9ff';
@@ -70,7 +73,7 @@ export function readObject(input) {
 
   // Zoomable objects go on the Moon and in the zoom. The rest only go on the Moon.
   let zoomable = typeof raw.zoomable === 'boolean' ? raw.zoomable : longest <= 100_000;
-  if (zoomable && longest > LIMITS.zoomMetres) { zoomable = false; warnings.push('It is too big for the zoom (limit 300 km), so it goes on the Moon only.'); }
+  if (zoomable && longest > LIMITS.zoomMetres) { zoomable = false; warnings.push('It is too big for the zoom (limit 300 km), so it only shows with the big objects.'); }
   if (!zoomable && longest < 3000) warnings.push('The file says this is a Moon-only object, but it is too small to see there without the zoom.');
 
   const sources = (Array.isArray(raw.sources) ? raw.sources : []).slice(0, 8)
@@ -145,6 +148,12 @@ export function moonShare(o) {
   return `1 in ${v.toLocaleString('en-US')} ${['', 'thousand', 'million', 'billion', 'trillion', 'quadrillion'][e]}`;
 }
 
+/** "41 Moons across": how an object beside the Moon compares with it. */
+export function moonsAcross(o) {
+  const n = Math.max(o.size_m.width, o.size_m.depth, o.size_m.height) / 3_474_800;
+  return `${n >= 1e6 ? +(n / 1e6).toPrecision(2) + ' million' : (n >= 10 ? Math.round(+n.toPrecision(3)) : +n.toPrecision(2)).toLocaleString('en-US')} Moons ${o.size_m.height > 2 * o.size_m.width ? 'tall' : 'across'}`;
+}
+
 /** Points that bound a list of cleaned shapes. */
 export function extent(shapes) {
   return shapes.flatMap(s =>
@@ -156,7 +165,7 @@ export function extent(shapes) {
 
 export function fmt(m) {
   const f = (v, u) => `${v >= 100 ? Math.round(v).toLocaleString('en-US') : +v.toPrecision(2)} ${u}`;
-  return m >= 1000 ? f(m / 1000, 'km') : m >= 1 ? f(m, 'm') : f(m * 100, 'cm');
+  return m >= 1e12 ? f(m / 1e12, 'billion km') : m >= 1e9 ? f(m / 1e9, 'million km') : m >= 1000 ? f(m / 1000, 'km') : m >= 1 ? f(m, 'm') : f(m * 100, 'cm');
 }
 
 function collectGeo(list) {

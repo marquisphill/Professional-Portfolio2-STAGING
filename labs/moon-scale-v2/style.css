@@ -27,7 +27,8 @@ h1,h2,h3,h4,p,ul{margin:0}
 /* ---------- the zoom fills the page ---------- */
 #player{container-type:inline-size;position:fixed;inset:0;display:flex;flex-direction:column;background:#000;color:#fff}
 #frame{touch-action:none;position:relative;flex:1;min-height:0;overflow:hidden;background:#000}
-#frame-moon{position:absolute;left:0;top:0;width:1920px;height:1280px;max-width:none;transform-origin:0 0;will-change:transform}
+#frame-moon,#frame-disc{position:absolute;left:0;top:0;width:1920px;height:1280px;max-width:none;transform-origin:0 0;will-change:transform}
+#frame-disc{width:1884px;height:1896px;visibility:hidden}
 #frame-svg,#frame-svg svg{position:absolute;inset:0;width:100%;height:100%}
 #caption{position:absolute;left:10px;top:10px;max-width:min(64%,420px);padding:8px 12px;border-radius:4px;background:rgba(5,8,12,.78);font-size:14px;line-height:1.35;pointer-events:none}
 #caption p{margin:0}

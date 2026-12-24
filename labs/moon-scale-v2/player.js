@@ -1,5 +1,5 @@
 // The zoom: starts on the whole Moon and glides through all 41 views in one frame that never changes size.
-import { makeCamera, moonShapes, moonLabels, frameOnMoon, drawFrame, caption, el } from './render.js?v=72321d94';
+import { makeCamera, moonShapes, moonLabels, frameOnMoon, drawFrame, drawBeside, caption, el } from './render.js?v=511651be';
 
 const $ = id => document.getElementById(id);
 let push = 0; // views a second from the zoom lever, minus for out
@@ -13,7 +13,7 @@ function measure(force) {
   if (!model || !W || !H || (!force && cam && cam.W === W && cam.H === H)) return;
   const old = cam, side = matchMedia('(max-height: 460px)').matches;
   cam = makeCamera(model, W, H, side ? 108 : W < 640 ? 152 : 132);
-  if (old) pos = !old.end || !cam.end ? 0 : pos >= old.start ? pos - old.start + cam.start : pos / old.start * cam.start; // same view, new screen shape
+  if (old) pos = samePlace(old, cam, pos); // same view, new screen shape
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   $('lever').style.height = Math.min(330, Math.max(170, H - Math.min(.82 * H, .5 * H + .12 * W) + 6)) + 'px'; // it sits on the ground, below the objects
   names = moonLabels(model, cam);
@@ -21,16 +21,26 @@ function measure(force) {
   if (model.plan) shapes.append(box = frameOnMoon(model, W, H));
   shownView = null; draw();
 }
+/** Where a position on one camera lands on another: beside the Moon, on the photo, or in the views. */
+function samePlace(a, b, p) {
+  if (p <= 0) return 0;
+  if (p < a.pre) return p / a.pre * b.pre;
+  if (!a.deep || !b.deep) return b.pre;
+  return p >= a.start ? p - a.start + b.start : b.pre + (p - a.pre) / (a.start - a.pre) * (b.start - b.pre);
+}
 function draw() {
   // Reduced motion: whole steps, no gliding.
-  const f = cam.at(still() ? Math.round(pos) : pos), img = $('frame-moon');
-  img.style.visibility = f.photo ? '' : 'hidden';
+  const f = cam.at(still() ? Math.round(pos) : pos), img = $('frame-moon'), disc = $('frame-disc');
+  img.style.visibility = f.photo && f.sky !== 0 ? '' : 'hidden'; img.style.opacity = f.sky ?? 1;
+  disc.style.visibility = f.photo && model.round ? 'visible' : 'hidden';
+  if (model.round && !disc.src) disc.src = 'assets/moon-round.webp';
   if (f.photo) {
     const t = `matrix(${f.photo.map(v => +v.toFixed(5)).join(' ')})`;
     img.style.transform = t.replaceAll(' ', ',');
+    disc.style.transform = `${img.style.transform} translate(20px,204px)`; // where moon-round.webp sits on the photo
     shapes.setAttribute('transform', t); names.setAttribute('transform', t); names.setAttribute('opacity', f.names);
   }
-  shot.replaceChildren(...(f.photo ? [shapes, ...(f.names ? [names] : [])] : []), ...f.scenes.map(s => drawFrame(model, s, cam.W, cam.H, cam.top)));
+  shot.replaceChildren(...(f.space ? [drawBeside(model, f.space, cam.W, cam.H, cam.top)] : []), ...(f.photo ? [shapes, ...(f.names ? [names] : [])] : []), ...f.scenes.map(s => drawFrame(model, s, cam.W, cam.H, cam.top)));
   if (f.view !== shownView) {
     shownView = f.view;
     const c = caption(model, f.view, cam);

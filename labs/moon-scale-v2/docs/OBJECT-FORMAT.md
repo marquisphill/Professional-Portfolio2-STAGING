@@ -8,7 +8,7 @@ One JSON file per object. `engine/object-format.mjs` is the authority, and `prom
 | `id`, `name`, `subtitle` | `name` is required |
 | `color` | Six-digit hex. Used for the outline on the Moon and the label. |
 | `kind` | `"area"` (places) or `"structure"` (things that stand up) |
-| `zoomable` | `true`: goes on the Moon and in the zoom. `false`: Moon only. If it's missing, objects up to 100 km count as zoomable. Over 300 km is always Moon only. |
+| `zoomable` | `true`: goes on the Moon and in the zoom. `false`: Moon only. If it's missing, objects up to 100 km count as zoomable. Over 300 km is always `false`. |
 | `size_m` | `width`, `depth`, `height` in metres. Height is 0 for an area. |
 | `published_area_km2` | Official area, or `null` |
 | `top` | Shapes from above. Required. |
@@ -19,7 +19,17 @@ One JSON file per object. `engine/object-format.mjs` is the authority, and `prom
 
 Shapes: `geo_polygon` (top view only, longitude/latitude), `polygon`, `rect`, `ellipse`, `star`, `line`. `min_px_per_m` hides fine detail until the view is close enough.
 
-Limits: 400 KB, 600 shapes, 20,000 points, 1 cm to 3,000 km.
+Limits: 400 KB, 600 shapes, 20,000 points. The smallest size is 1 cm. A structure can be up to 3 billion km long, and an area up to 26,000 km.
+
+## Big objects
+
+| Object | Where it goes |
+|---|---|
+| Area, any size | On the Moon. If the usual spots on the photo are too small, it wraps around the round Moon, and part of it can be out of sight round the back. |
+| Structure up to 3,000 km | On the Moon, drawn from its `top` view |
+| Structure over 3,000 km | Beside the Moon, drawn from its `side` view |
+
+All of them count towards the limit of 5. Longitudes can go past 180 for places that cross the 180 degree line.
 
 `readObject` centers each view, turns longitude/latitude into metres with area kept true, drops unknown fields and returns warnings when the drawing and the stated size disagree by more than 5%. The drawing is what gets shown, so show those warnings to the visitor.
 

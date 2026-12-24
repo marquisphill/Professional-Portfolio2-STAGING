@@ -3,14 +3,14 @@
   "version": 1,
   "id": "your-debt",
   "name": "Your Debt",
-  "subtitle": "$105,444 in US banknotes",
+  "subtitle": "$105,444 in $1 bills",
   "color": "#a9c3a1",
   "kind": "structure",
   "zoomable": true,
   "size_m": {
     "width": 0.155956,
     "depth": 0.066294,
-    "height": 0.1157732
+    "height": 11.516594
   },
   "published_area_km2": null,
   "top": [
@@ -97,20 +97,12 @@
       "fill": "#8d9f85"
     },
     {
-      "type": "rect",
-      "x": 0.0155956,
-      "y": -0.0265176,
-      "width": 0.00857758,
-      "height": 0.0530352,
-      "fill": "#719cc0"
-    },
-    {
       "type": "ellipse",
       "cx": 0.04366768,
       "cy": 0.00066294,
       "rx": 0.01247648,
       "ry": 0.01126998,
-      "fill": "#c6b479"
+      "fill": "#9cae93"
     },
     {
       "type": "rect",
@@ -142,7 +134,7 @@
       "y": -0.01922526,
       "width": 0.01871472,
       "height": 0.00530352,
-      "fill": "#c5a36e"
+      "fill": "#748d6b"
     }
   ],
   "side": [
@@ -151,527 +143,1224 @@
       "x": -0.077978,
       "y": 0,
       "width": 0.155956,
-      "height": 0.1157732,
+      "height": 11.516594,
+      "radius": 0,
       "fill": "#d9e2ca"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.00173198,
+      "y": 0.17994678,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.0035131,
+      "y": 0.35989355,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.00529423,
+      "y": 0.53984033,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.00707536,
+      "y": 0.7197871,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.00885648,
+      "y": 0.89973388,
       "width": 0.155956,
-      "height": 9.83e-05,
-      "fill": "#bac8ae"
-    },
-    {
-      "type": "rect",
-      "x": -0.077978,
-      "y": 0.01063761,
-      "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#748d6b"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.01241873,
+      "y": 1.0796807,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.01419986,
+      "y": 1.2596274,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.01598099,
+      "y": 1.4395742,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.01776211,
+      "y": 1.619521,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.01954324,
+      "y": 1.7994678,
       "width": 0.155956,
-      "height": 9.83e-05,
-      "fill": "#bac8ae"
-    },
-    {
-      "type": "rect",
-      "x": -0.077978,
-      "y": 0.02132436,
-      "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#748d6b"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.02310549,
+      "y": 1.9794145,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.02488662,
+      "y": 2.1593613,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.02666774,
+      "y": 2.3393081,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.02844887,
+      "y": 2.5192549,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.03023,
+      "y": 2.6992016,
       "width": 0.155956,
-      "height": 9.83e-05,
-      "fill": "#bac8ae"
-    },
-    {
-      "type": "rect",
-      "x": -0.077978,
-      "y": 0.03201112,
-      "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#748d6b"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.03379225,
+      "y": 2.8791484,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.03557337,
+      "y": 3.0590952,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.0373545,
+      "y": 3.239042,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.03913563,
+      "y": 3.4189887,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.04091675,
+      "y": 3.5989355,
       "width": 0.155956,
-      "height": 9.83e-05,
-      "fill": "#bac8ae"
-    },
-    {
-      "type": "rect",
-      "x": -0.077978,
-      "y": 0.04269788,
-      "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#748d6b"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.044479,
+      "y": 3.7788823,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.04626013,
+      "y": 3.9588291,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.04804126,
+      "y": 4.1387759,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.04982238,
+      "y": 4.3187226,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.05160351,
+      "y": 4.4986694,
       "width": 0.155956,
-      "height": 9.83e-05,
-      "fill": "#bac8ae"
-    },
-    {
-      "type": "rect",
-      "x": -0.077978,
-      "y": 0.05338464,
-      "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#748d6b"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.05516576,
+      "y": 4.6786162,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.05694689,
+      "y": 4.858563,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.05872801,
+      "y": 5.0385097,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.06050914,
+      "y": 5.2184565,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.06229027,
+      "y": 5.3984033,
       "width": 0.155956,
-      "height": 9.83e-05,
-      "fill": "#bac8ae"
-    },
-    {
-      "type": "rect",
-      "x": -0.077978,
-      "y": 0.06407139,
-      "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#748d6b"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.06585252,
+      "y": 5.5783501,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.06763364,
+      "y": 5.7582968,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.06941477,
+      "y": 5.9382436,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.0711959,
+      "y": 6.1181904,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.07297702,
+      "y": 6.2981372,
       "width": 0.155956,
-      "height": 9.83e-05,
-      "fill": "#bac8ae"
-    },
-    {
-      "type": "rect",
-      "x": -0.077978,
-      "y": 0.07475815,
-      "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#748d6b"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.07653928,
+      "y": 6.4780839,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.0783204,
+      "y": 6.6580307,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.08010153,
+      "y": 6.8379775,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.08188265,
+      "y": 7.0179243,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.08366378,
+      "y": 7.197871,
       "width": 0.155956,
-      "height": 9.83e-05,
-      "fill": "#bac8ae"
-    },
-    {
-      "type": "rect",
-      "x": -0.077978,
-      "y": 0.08544491,
-      "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#748d6b"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.08722603,
+      "y": 7.3778178,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.08900716,
+      "y": 7.5577646,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.09078828,
+      "y": 7.7377114,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.09256941,
+      "y": 7.9176582,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.09435054,
+      "y": 8.0976049,
       "width": 0.155956,
-      "height": 9.83e-05,
-      "fill": "#bac8ae"
-    },
-    {
-      "type": "rect",
-      "x": -0.077978,
-      "y": 0.09613166,
-      "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#748d6b"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.09791279,
+      "y": 8.2775517,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.09969392,
+      "y": 8.4574985,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.10147504,
+      "y": 8.6374453,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.10325617,
+      "y": 8.817392,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.10503729,
+      "y": 8.9973388,
       "width": 0.155956,
-      "height": 9.83e-05,
-      "fill": "#bac8ae"
-    },
-    {
-      "type": "rect",
-      "x": -0.077978,
-      "y": 0.10681842,
-      "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#748d6b"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.10859955,
+      "y": 9.1772856,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.11038067,
+      "y": 9.3572324,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.1121618,
+      "y": 9.5371791,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
     },
     {
       "type": "rect",
       "x": -0.077978,
-      "y": 0.11394292,
+      "y": 9.7171259,
       "width": 0.155956,
-      "height": 9.83e-05,
+      "height": 0.0098970727,
+      "radius": 0,
       "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 9.8970727,
+      "width": 0.155956,
+      "height": 0.0098970727,
+      "radius": 0,
+      "fill": "#748d6b"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 10.077019,
+      "width": 0.155956,
+      "height": 0.0098970727,
+      "radius": 0,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 10.256966,
+      "width": 0.155956,
+      "height": 0.0098970727,
+      "radius": 0,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 10.436913,
+      "width": 0.155956,
+      "height": 0.0098970727,
+      "radius": 0,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 10.61686,
+      "width": 0.155956,
+      "height": 0.0098970727,
+      "radius": 0,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 10.796807,
+      "width": 0.155956,
+      "height": 0.0098970727,
+      "radius": 0,
+      "fill": "#748d6b"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 10.976753,
+      "width": 0.155956,
+      "height": 0.0098970727,
+      "radius": 0,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 11.1567,
+      "width": 0.155956,
+      "height": 0.0098970727,
+      "radius": 0,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 11.336647,
+      "width": 0.155956,
+      "height": 0.0098970727,
+      "radius": 0,
+      "fill": "#bac8ae"
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.00178113,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.00356226,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.00534339,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.00712452,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.00890565,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#748d6b",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.01068678,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.01246791,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.01424904,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.01603017,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.0178113,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#748d6b",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.01959243,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.02137356,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.02315469,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.02493582,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.02671695,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#748d6b",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.02849808,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.03027921,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.03206034,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.03384147,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.0356226,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#748d6b",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.03740373,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.03918486,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.04096599,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.04274712,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.04452825,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#748d6b",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.04630938,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.04809051,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.04987164,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.05165277,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.0534339,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#748d6b",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.05521503,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.05699616,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.05877729,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.06055842,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.06233955,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#748d6b",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.06412068,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.06590181,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.06768294,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.06946407,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.0712452,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#748d6b",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.07302633,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.07480746,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.07658859,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.07836972,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.08015085,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#748d6b",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.08193198,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.08371311,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.08549424,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.08727537,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.0890565,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#748d6b",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.09083763,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.09261876,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.09439989,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.09618102,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.09796215,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#748d6b",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.09974328,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.10152441,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.10330554,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.10508667,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.1068678,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#748d6b",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.10864893,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.11043006,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.11221119,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
+    },
+    {
+      "type": "rect",
+      "x": -0.077978,
+      "y": 0.11399232,
+      "width": 0.155956,
+      "height": 0.000098298,
+      "radius": 0,
+      "fill": "#bac8ae",
+      "min_px_per_m": 700
     },
     {
       "type": "rect",
       "x": -0.077978,
       "y": 0,
       "width": 0.00233934,
-      "height": 0.1157732,
+      "height": 11.516594,
+      "radius": 0,
       "fill": "#b5c5aa"
     },
     {
@@ -679,16 +1368,9 @@
       "x": 0.07563866,
       "y": 0,
       "width": 0.00233934,
-      "height": 0.1157732,
+      "height": 11.516594,
+      "radius": 0,
       "fill": "#8fa28a"
-    },
-    {
-      "type": "rect",
-      "x": -0.077978,
-      "y": 0.11566398,
-      "width": 0.155956,
-      "height": 0.00010922,
-      "fill": "#a9c3a1"
     }
   ],
   "sources": [
@@ -701,5 +1383,5 @@
       "url": "https://files.stlouisfed.org/files/htdocs/wp/2007/2007-011.pdf#page=54"
     }
   ],
-  "accuracy_note": "Illustrates the 2025 average total U.S. consumer debt, not any actual private debt. $105,444 represented by exactly 1,054 $100 notes, two $20 notes and four $1 notes, stacked flat at documented nominal bill thickness. Total 1,060 notes. No wrappers or air gaps; real used-note stacks may vary. Banknote graphics are schematic."
+  "accuracy_note": "Illustrates the 2025 average total U.S. consumer debt, not any actual private debt. $105,444 as 105,444 $1 bills, stacked flat at the official note thickness of 0.0043 inches. No wrappers or air gaps, so a real stack of used bills would be taller. The bill drawing is simplified."
 }

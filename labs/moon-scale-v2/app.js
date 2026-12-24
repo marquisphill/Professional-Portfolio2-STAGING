@@ -1,10 +1,10 @@
 // The page: which objects show in each scene, the two lists, and adding your own objects.
-import { readObject, scaleToPublishedArea, extent, moonShare } from './engine/object-format.mjs?v=72321d94';
-import { longest, MAX_MOON, MAX_ZOOM } from './engine/plan.mjs?v=72321d94';
-import { bbox } from './engine/geometry.mjs?v=72321d94';
-import { DEBT_ID, DEBT_START, DEBT_MAX, dollars, readDollars, makeDebt } from './engine/debt.mjs?v=72321d94';
-import { buildModel, drawShapes, dim, el as svgEl } from './render.js?v=72321d94';
-import { setUpPlayer, show as showPicture, pause } from './player.js?v=72321d94';
+import { readObject, scaleToPublishedArea, extent, moonShare, moonsAcross, beside } from './engine/object-format.mjs?v=511651be';
+import { longest, MAX_MOON, MAX_ZOOM } from './engine/plan.mjs?v=511651be';
+import { bbox } from './engine/geometry.mjs?v=511651be';
+import { DEBT_ID, DEBT_START, DEBT_MAX, dollars, readDollars, makeDebt } from './engine/debt.mjs?v=511651be';
+import { buildModel, drawShapes, dim, el as svgEl } from './render.js?v=511651be';
+import { setUpPlayer, show as showPicture, pause } from './player.js?v=511651be';
 
 const KEY = 'moon-scale-2', V = new URL(import.meta.url).search; // V: this build's version, so data files are never out of date
 const $ = id => document.getElementById(id);
@@ -146,7 +146,7 @@ function row(o) {
     was ? refresh(false) : (renderList(), save()); say(`${o.name} was deleted.`);
   });
   const note = !member ? '' : !on ? 'Hidden' : misfit(o) ? "Doesn't fit" : 'Showing';
-  return h('li', { className: on ? '' : 'off' }, thumb(o), h('div', {}, h('b', {}, o.name), h('span', { className: 'hint' }, `${sizeText(o)} \u00b7 ${moonShare(o)} of the Moon`, note && h('span', { className: 'state' }, ` \u00b7 ${note}`))), h('div', { className: 'acts' }, acts), id === DEBT_ID && debtDraft !== null ? debtForm() : '');
+  return h('li', { className: on ? '' : 'off' }, thumb(o), h('div', {}, h('b', {}, o.name), h('span', { className: 'hint' }, `${sizeText(o)} \u00b7 ${beside(o) ? moonsAcross(o) : moonShare(o) + ' of the Moon'}`, note && h('span', { className: 'state' }, ` \u00b7 ${note}`))), h('div', { className: 'acts' }, acts), id === DEBT_ID && debtDraft !== null ? debtForm() : '');
 }
 function renderList() {
   const focus = document.activeElement?.id, scroller = $('objects').querySelector('.win-inner'), top = scroller.scrollTop;
@@ -163,7 +163,7 @@ function renderList() {
   const objects = [...(tab === 'full' ? full : own).values()], find = $('find').value.trim().toLowerCase(), hits = objects.filter(o => o.name.toLowerCase().includes(find)).sort(bySize);
   $('find').hidden = objects.length < 9;
   const group = (title, items) => items.length ? [h('h3', {}, title), h('ul', { className: 'rows' }, items.map(row))] : [];
-  $('list').replaceChildren(...(!objects.length ? [emptyList()] : hits.length || !find ? [...group('Big: on the Moon only', hits.filter(o => !o.zoomable)), ...group('Small: on the Moon and in the zoom', hits.filter(o => o.zoomable))] : [h('p', { className: 'empty' }, 'Nothing with that name.')]));
+  $('list').replaceChildren(...(!objects.length ? [emptyList()] : hits.length || !find ? [...group('Big: on the Moon, or beside it', hits.filter(o => !o.zoomable)), ...group('Small: on the Moon and in the zoom', hits.filter(o => o.zoomable))] : [h('p', { className: 'empty' }, 'Nothing with that name.')]));
   if (focus && document.activeElement?.id !== focus) $(focus)?.focus({ preventScroll: true });
   scroller.scrollTop = top;
 }
@@ -226,7 +226,7 @@ function showPreview(o, warnings) {
     openWindow('objects'); refresh(false);
     say(!note && misfit(get(id)) ? misfitText(get(id)) : `${o.name} is in My objects and My scene.${note}`);
   };
-  box.replaceChildren(...kids, h('p', { className: 'msg' }, o.zoomable ? 'It goes on the Moon and in the zoom.' : 'It goes on the Moon only. It is big enough to see without zooming.'), h('div', { className: 'btns' }, add, no));
+  box.replaceChildren(...kids, h('p', { className: 'msg' }, o.zoomable ? 'It goes on the Moon and in the zoom.' : beside(o) ? 'It is too big to lie on the Moon, so it stands beside it.' : 'It goes on the Moon only. It is big enough to see without zooming.'), h('div', { className: 'btns' }, add, no));
 }
 const near = (a, b) => typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) <= 1e-3 + 1e-6 * Math.abs(a)
   : a && b && typeof a === 'object' && typeof b === 'object' ? Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => near(a[k], b[k])) : a === b;

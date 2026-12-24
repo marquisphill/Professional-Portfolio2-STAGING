@@ -23,8 +23,10 @@ A simpler version of [Moon scale](../moon-scale/). The full-screen zoom is the w
 - At most 5 Moon-only objects and 30 zoom objects show at a time (`MAX_MOON`, `MAX_ZOOM`). `zoomable` decides which kind an object is. Lists can be any length.
 - The default scene is the whole Full range. Whatever isn't in `scene-default.json` starts hidden.
 - My scene starts with the `my_scene` objects, given once each, so one that is taken out stays out. It also holds what the visitor adds from the Full range, plus objects they make.
+- A structure over 3,000 km (`beside`) stands next to the Moon. The zoom then starts further out, on the whole round Moon with the bigger objects to its left. It also starts there when a place wraps around the Moon.
+- Big places wrap around the Moon (`planWrap`). Up to half of one can be round the back, or 60% when several share the Moon.
 - Hidden objects give up their place, so the rest close the gap.
-- Your Debt is the only object a visitor can change. They type an amount and `engine/debt.mjs` builds the stack. The amount is only saved in their browser.
+- Your Debt is the only object a visitor can change. They type an amount and `engine/debt.mjs` builds the stack, all in $1 bills. The amount is only saved in their browser.
 - Scale never changes to make something fit. The page says when an object doesn't fit.
 
 Object files come from strangers. Everything goes through `readObject`, and their text is only ever set with `textContent`. Credits are in `ATTRIBUTION.md`.
